@@ -53,7 +53,7 @@ The key design rule (ADR-0011): **visitors never wake the database.** Neon's fre
 - **LLM (Recon, later):** Gemini free tier through one wrapper with a pinned model. The eval grader uses a different model.
 - **Site:** Next.js on Vercel Hobby (non-commercial use only).
 - **Alerts:** GitHub failure emails + Healthchecks.io. No Resend until Henry owns a domain (ADR-0007).
-- **Tests:** Vitest; Playwright, axe-core and Lighthouse CI are planned for the page. `docs/STACK.md` lists what's allowed and what isn't. Parts of it predate the Next.js move and ADR-0021: the site is Next.js now (not Vite), and admin sign-in is the dashboard's Google sign-in (not Clerk).
+- **Tests:** Vitest in both repos (React Testing Library for /aurochs), Playwright with axe-core in the portfolio; Lighthouse CI on /aurochs is planned. `docs/STACK.md` lists what's allowed and what isn't. The site is Next.js (ADR-0023), and admin sign-in is the dashboard's Google sign-in (ADR-0021).
 
 ## 5. Repo layout (`hju-dev/aurochs`)
 

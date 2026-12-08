@@ -1,8 +1,8 @@
 # Stack
 
-**For agents:** use only what's listed under "In the stack". Don't add a tool from "Not in the stack" without Henry's OK. Budget is $0, so no tool may have a payment card on file (Neon, Gemini/Google Cloud, Vercel, Upstash, GitHub, Clerk). Without a card, hitting a free limit stops the service instead of billing.
+**For agents:** use only what's listed under "In the stack". Don't add a tool from "Not in the stack" without Henry's OK. Budget is $0, so no tool may have a payment card on file (Neon, Gemini/Google Cloud, Vercel, Upstash, GitHub). Without a card, hitting a free limit stops the service instead of billing.
 
-Reviewed October 29, 2026 against Henry's tech-stack notes. Limits are in `docs/SOURCES.md`.
+Reviewed October 29, 2026 against Henry's tech-stack notes; updated Dec 8, 2026 for the Next.js move (ADR-0023) and the dashboard sign-in (ADR-0021). Limits are in `docs/SOURCES.md`.
 
 ## In the stack: Aurochs
 
@@ -14,16 +14,16 @@ Reviewed October 29, 2026 against Henry's tech-stack notes. Limits are in `docs/
 | Agent loop | Hand-written, Gemini function calling | Explainable in interviews; no framework | ADR-0001 |
 | LLM | Gemini free tier, personal details removed first. Recon: 3.5 Flash Lite, with 3.1 Flash Lite as the fallback. Eval grader: a different model, Gemma 4 26B (SP1, Nov 4, 2026) | $0 | ADR-0002 |
 | Database | Neon free, its own project, three roles + RLS. Direct connection for migrations and agents, pooled for admin functions | Visitors never wake it (snapshot) | ADR-0005, ADR-0011 |
-| Public data | Upstash Redis: snapshot + rate limits, in the database shared with the chatbot. Every Aurochs key starts with `lab:` | Keeps visitor traffic off Neon | ADR-0011 |
-| /aurochs frontend | React + TypeScript, built with Vite in the site repo's `lab/` folder | Shows React to recruiters; one framework with Forge's demos | ADR-0013 |
-| Hosting | Vercel Hobby: the site, /aurochs's Vite build, and `/api/lab` | Already the hju-dev host; non-commercial use only | ADR-0006 |
-| Admin login | Clerk, locked to `ADMIN_USER_ID` | Already used on client sites | — |
+| Public data | Upstash Redis: snapshot + rate limits, in the database shared with the chatbot. Every Aurochs key starts with `lab:`, and the site reads them through an Upstash user limited to `lab:*` | Keeps visitor traffic off Neon | ADR-0011 |
+| /aurochs frontend | React + TypeScript components (`src/components/lab/`) in the portfolio's Next.js app, using the site's design tokens | Shows React to recruiters; one framework with Forge's demos | ADR-0013, ADR-0023 |
+| Hosting | Vercel Hobby: the Next.js site, including /aurochs, `/api/lab` and the dashboard | Already the hju-dev host; non-commercial use only | ADR-0006 |
+| Admin login | The dashboard's `requireOwner()`: Google sign-in locked to `OWNER_EMAILS`, checked on the server | The dashboard already has it; Clerk is no longer used here | ADR-0016, ADR-0021 |
 | Alerts | GitHub failure emails + Healthchecks.io | $0, no domain needed | ADR-0007 |
 | Uptime of client sites | Med Bay itself (static URLs for database-backed sites) | It *is* the monitoring product | ADR-0004, ADR-0011 |
 | Traces of what the AI did | `run_steps` + run replay (F9) | Built ourselves: that's the portfolio evidence | F4, F9 |
 | Analytics | GA4 (already set up) | $0 | — |
 | Search data | Google Search Console on hju-dev.vercel.app | Free. Real search terms, indexed pages and errors for a site Henry owns | — |
-| Tests | Vitest (+ React Testing Library for /aurochs), Playwright, axe-core, Lighthouse CI, promptfoo (free grader model) | All free | DONE_CHECKS, EVALS |
+| Tests | In use: Vitest in both repos (+ React Testing Library for /aurochs), Playwright with axe-core in the portfolio. Planned: Lighthouse CI on /aurochs, promptfoo (free grader model) for Recon's evals | All free | DONE_CHECKS, EVALS |
 
 ## Forge client builds: defaults, chosen per client
 
@@ -45,7 +45,7 @@ All free. Agents never hold Google credentials: Henry signs in and exports, and 
 | Tool | What it's for | Who uses it | How |
 | --- | --- | --- | --- |
 | **Google Search Console** (GSC) | Real search terms, clicks, rankings, indexed pages and errors for a site you own or were given access to | Strategist (current site's search terms, for the brief), Auditor (after launch: indexing, errors, sitemap accepted) | On hju-dev now. For clients: the client adds Henry as a user in their own GSC property. Henry exports the Performance and Pages reports as CSV |
-| **Lighthouse SEO** | Technical basics: title, meta description, crawlable links, `robots.txt`, valid structured data, tap targets, readable font sizes | Builder (while building), Auditor (gate 3) | Already in CI (Lighthouse CI, SEO ≥ 0.9). Covers technical SEO only, not content or rankings |
+| **Lighthouse SEO** | Technical basics: title, meta description, crawlable links, `robots.txt`, valid structured data, tap targets, readable font sizes | Builder (while building), Auditor (gate 3) | Planned for CI (Lighthouse CI, SEO ≥ 0.9; not set up yet as of Dec 8, 2026). Covers technical SEO only, not content or rankings |
 | **Google Keyword Planner** | Search-volume ranges and related terms, to choose the words pages and gig titles use | Strategist (keywords for the brief), Copywriter (headings, page titles and meta descriptions) | Inside a Google Ads account. **Never enter a payment card** (STACK rule). If Google won't open Keyword Planner without billing details, skip it and use GSC plus Semrush's free 10 searches a day by hand. Henry runs the searches and exports CSV; volumes are ranges, so treat them as rough |
 
 **Rules for agents:**
