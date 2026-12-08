@@ -50,7 +50,6 @@ Every doc here follows one rule: **replace judgment with evidence, and assumptio
 | [playbooks/legal-checks.md](playbooks/legal-checks.md) | Seventeen common legal mistakes in quickly built apps (age checks, Google Fonts, session replay, unsubscribe, renewal terms, biometrics, cookie consent and more), with the Builder's defaults and the Auditor's checks. Not legal advice |
 | [playbooks/ux-laws.md](playbooks/ux-laws.md) | Twenty UX laws (Hick, Fitts, Jakob, Doherty, Gestalt and more) as rules for our builds, each with a check. Used by Forge's Designer, Builder and Auditor, and by /aurochs |
 | [playbooks/hero-wireframes.md](playbooks/hero-wireframes.md) | Ten hero wireframes (W1–W10) as text sketches, with what each fits, its phone order and the rules. Used by Forge's Designer and Builder |
-| [playbooks/accent-palettes.md](playbooks/accent-palettes.md) | Henry's thirteen approved palettes (two base colors + one surprise accent), why they work, contrast results, the three-color rules and the link to the interactive library. Used by Forge's Designer, Builder and Auditor |
 | [playbooks/CONTACT_FLOW.md](playbooks/CONTACT_FLOW.md) | The Contact Flow build spec (one question per screen, color shift, thank-you screen, endpoint and tests). A copy of `HJU.dev/plans/CONTACT_FLOW.md`, which wins if they differ. Used by Forge's Builder and Auditor |
 | `diagrams/` | Mermaid diagrams, one per phase (created during the build) |
 
@@ -94,3 +93,4 @@ Every doc here follows one rule: **replace judgment with evidence, and assumptio
 | [0021](adr/0021-kanban-boards.md) | Three Kanban boards (journey, work queue, Forge); the dashboard's own sign-in guards the admin | Accepted |
 | [0022](adr/0022-repo-renamed-aurochs.md) | The repo is `hju-dev/aurochs` and the local folder `C:\Users\h\aurochs`; the other old names stay | Accepted |
 | [0023](adr/0023-aurochs-page-in-next-js.md) | /aurochs is React components inside the Next.js site; no Vite build | Accepted |
+| [0024](adr/0024-palettes-moved-out-of-the-repo.md) | The color palettes live in Henry's private design notes, not in this repo | Accepted |

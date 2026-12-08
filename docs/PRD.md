@@ -605,7 +605,7 @@ Every build follows `docs/playbooks/ux-laws.md`: twenty laws such as Hick's, Fit
 
 ### Color (added Nov 1, 2026)
 
-Every direction uses two base colors and one surprise accent, from `docs/playbooks/accent-palettes.md`. It holds Henry's thirteen approved palettes (an interactive library shows each on a sample page), why they work (an accent on the other side of the color wheel, opposite in temperature, the brightest color on the page, used sparingly), the contrast results, and the rules the Designer, Builder and Auditor follow.
+Every direction uses two base colors and one surprise accent, from Henry's approved palettes. The palettes, contrast results and color rules are kept in Henry's private design notes, outside this repo (ADR-0024).
 
 ### Design references
 
