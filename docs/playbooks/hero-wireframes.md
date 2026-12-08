@@ -1,6 +1,6 @@
 # Hero wireframes: ten layouts to start from
 
-**Used by:** Forge's Designer (choosing each direction's hero) and Builder (building it), alongside the PRD's "Hero layouts" menu and `accent-palettes.md`. Added November 1, 2026 from wireframes Henry saved: W1–W5 are from an Instagram post by @iggykos, W6–W10 from a second post with no visible credit. They're structure only. Borrow the arrangement, never a finished design.
+**Used by:** Forge's Designer (choosing each direction's hero) and Builder (building it), alongside the PRD's "Hero layouts" menu and Henry's approved palettes (ADR-0024). Added November 1, 2026 from wireframes Henry saved: W1–W5 are from an Instagram post by @iggykos, W6–W10 from a second post with no visible credit. They're structure only. Borrow the arrangement, never a finished design.
 
 **Terms.** *Micro item* is the wireframes' "microritm" (read here as "micro item"): a small label such as a scroll cue, a location, a rating, "Open today", or a short social-proof line. *Background shape* is a decorative CSS or SVG shape, hidden from screen readers. *CTA* is the call to action.
 
@@ -137,7 +137,7 @@ Each sketch is desktop width. **Phone order** is the order the blocks stack in a
 
 1. **The Designer names the wireframe** (e.g. "W7 Bento") and the hero style in each direction's DESIGN.md, with one line on why it fits the client. Across a demo's directions, use at least two different wireframes.
 2. **Write the phone order down** in DESIGN.md, then check the build at 375, 768 and 1280 px against it.
-3. **One main CTA in the accent color** (see `accent-palettes.md`). Where a wireframe shows two CTAs (W9, W10), the second is plain or outlined, never a second accent.
+3. **One main CTA in the accent color** (see ADR-0024). Where a wireframe shows two CTAs (W9, W10), the second is plain or outlined, never a second accent.
 4. **Text over images sits in a solid or tinted block** (W1–W4) with contrast of at least 4.5:1, checked by script.
 5. **Micro items are real, useful content** (location, hours, rating, scroll cue). Skip them rather than fill them with filler. They must not crowd the CTA on phones.
 6. **Background shapes are decoration only:** CSS or SVG, `aria-hidden`, no images, and with no effect on the page's largest element.

@@ -15,7 +15,7 @@ Each law has: **what it means** · **the rule for our builds** · **how the Audi
 - **Check:** a squint or blur test on the screenshot: the headline and CTA still stand out. Headings are in order (axe).
 
 **3. Von Restorff Effect (isolation effect).** The one item that looks different is the one people remember.
-- **Rule:** this is why the accent color works (`accent-palettes.md`). Use it on one thing per screen. If everything stands out, nothing does. Never rely on color alone: add size, shape or a label.
+- **Rule:** this is why the accent color works (ADR-0024). Use it on one thing per screen. If everything stands out, nothing does. Never rely on color alone: add size, shape or a label.
 - **Check:** the accent appears on the main CTA and at most one or two highlights.
 
 ## Choices and memory
