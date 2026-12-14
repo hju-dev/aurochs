@@ -4,7 +4,8 @@ How the engineering skills should consume this repo's domain documentation when 
 
 ## Before exploring, read these
 
-- **The glossary:** the `## Glossary` section of `docs/BUILD_JOURNAL.md`. Aurochs keeps its glossary there, written for a beginner. There is no `GLOSSARY.md`; don't create one, because two glossaries would drift apart. When `/domain-modeling` or any other skill resolves a term, add it to that section.
+- **`GLOSSARY.md`** at the repo root: the domain glossary. Aurochs' own words (ship parts, product tiers, lead, finding, snapshot, board stages), each with the words to avoid. When `/domain-modeling` or any other skill resolves a domain term, add it there.
+- **The learning glossary,** the `## Glossary` section of `docs/BUILD_JOURNAL.md`, explains general tech concepts for a beginner. Read it only for those; add new tech concepts there, never domain terms.
 - **`docs/adr/`:** read the ADRs that touch the area you're about to work in. `docs/README.md` lists them all with a one-line summary.
 - **`docs/PROJECT_BRIEF.md`:** a one-page map of the ship names, the two repos and the data flow.
 
@@ -14,9 +15,9 @@ The project is a spaceship (ADR-0019). Use the ship names in prose, issues and t
 
 ## Use the glossary's vocabulary
 
-When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as the glossary defines it. Don't drift to synonyms the glossary avoids.
+When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as `GLOSSARY.md` defines it. Don't drift to the words in its "Avoid" column.
 
-If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (add the term to the glossary in `docs/BUILD_JOURNAL.md`).
+If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (add the term to `GLOSSARY.md`).
 
 ## Flag ADR conflicts
 
