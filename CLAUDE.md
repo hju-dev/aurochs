@@ -85,6 +85,20 @@ The project is a spaceship, **Aurochs** (ADR-0019). Its parts: Med Bay, Recon, A
 - **No API-only features.** Never set an API key to get programmatic tool calling or similar.
 - **Untrusted content never reaches a step that runs code.** That covers lead sites, client pages, and anything the model wrote from them.
 
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues in `hju-dev/aurochs`, through `gh`. The repo is public, so no private data goes in an issue. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default roles: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: the glossary is the `## Glossary` section of `docs/BUILD_JOURNAL.md` (no `GLOSSARY.md`), and ADRs are in `docs/adr/`. See `docs/agents/domain.md`.
+
 ## Reliability (see the safeguards register in the journal)
 
 - A `concurrency` group per workflow. Unique keys plus insert-or-ignore, so retries are safe.
