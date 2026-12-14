@@ -13,7 +13,8 @@ Every doc here follows one rule: **replace judgment with evidence, and assumptio
 | [HANDOFF.md](HANDOFF.md) | Where the last session stopped, what's next, and the gotchas. Read first; rewritten at the end of every session | Claude Code, Henry |
 | [OPERATOR_MANUAL.md](OPERATOR_MANUAL.md) | Setup, daily build routine, running it once live | Henry |
 | [PRD.md](PRD.md) | The plan: features, tech, schema, design, sprint, risks | Henry, Claude Code |
-| [BUILD_JOURNAL.md](BUILD_JOURNAL.md) | Glossary, safeguards register, a learning entry per phase | Henry, Claude Code |
+| [../GLOSSARY.md](../GLOSSARY.md) | The domain glossary: what Aurochs' words mean and which to avoid. Used by agents and the engineering skills | Henry, coding agents |
+| [BUILD_JOURNAL.md](BUILD_JOURNAL.md) | Learning glossary (tech concepts), safeguards register, a learning entry per phase | Henry, Claude Code |
 | [STACK.md](STACK.md) | The tools in use, the tools deliberately not used and why, and client-build defaults. Agents read this before adding any tool |
 | [EVIDENCE_LEDGER.md](EVIDENCE_LEDGER.md) | One page: every claim, its evidence, and whether it's verified, being tested, or still an assumption | Anyone checking the plan |
 

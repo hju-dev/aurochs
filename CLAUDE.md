@@ -97,7 +97,7 @@ The five default roles: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-
 
 ### Domain docs
 
-Single-context: the glossary is the `## Glossary` section of `docs/BUILD_JOURNAL.md` (no `GLOSSARY.md`), and ADRs are in `docs/adr/`. See `docs/agents/domain.md`.
+Single-context: the domain glossary is `GLOSSARY.md` at the root (tech concepts for learning stay in `docs/BUILD_JOURNAL.md`), and ADRs are in `docs/adr/`. See `docs/agents/domain.md`.
 
 ## Reliability (see the safeguards register in the journal)
 

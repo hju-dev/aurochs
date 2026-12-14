@@ -98,6 +98,7 @@ These come from `CLAUDE.md` ("Non-negotiables"); read it in full before changing
 | --- | --- |
 | All rules | `CLAUDE.md` |
 | What's next | `docs/HANDOFF.md` |
+| What a word means, and which words to avoid | `GLOSSARY.md` |
 | Features F1–F12, schema, sprint | `docs/PRD.md` |
 | Why things are the way they are | `docs/adr/` (0001–0022) |
 | Allowed tools | `docs/STACK.md` |

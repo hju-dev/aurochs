@@ -25,23 +25,23 @@ If a word confuses you, look in the Glossary. If it isn't there, ask Claude Code
 
 ## Glossary
 
-Claude Code adds new terms as they come up. Each definition is one or two plain sentences.
+This is the learning glossary: general tech concepts, explained for a beginner. Aurochs' own words (Med Bay, Recon, Airlock, lead, finding, snapshot, Digital Home and so on) live in the domain glossary, [`GLOSSARY.md`](../GLOSSARY.md). Each term goes in one place only. Claude Code adds new terms as they come up. Each definition is one or two plain sentences.
 
 | Term | What it means |
 | --- | --- |
-| Agent | A program where an AI model decides what to do next, such as which tool to use, instead of following fixed steps. Lead Scout is an agent; Site Doctor is not. |
+| Agent | A program where an AI model decides what to do next, such as which tool to use, instead of following fixed steps. Recon is an agent; Med Bay is not. |
 | Tool calling (function calling) | The AI model replies with "please run this function with these inputs" instead of plain text. Our code runs the function and sends the result back. |
 | Agent loop | The repeat cycle: ask the model, run the tool it picked, give it the result, and ask again, until it says it's finished or hits the step limit. |
-| Script | A program that runs the same fixed steps every time. Site Doctor is a script. |
+| Script | A program that runs the same fixed steps every time. Med Bay is a script. |
 | GitHub Actions | GitHub's free computers that run our code on a schedule, like an alarm clock for programs. |
-| Cron / schedule | A short code such as `0 * * * *` that tells GitHub Actions *when* to run (this one means "every hour, on the hour"). |
+| Cron / schedule | A short code such as `37 * * * *` that tells GitHub Actions *when* to run (this one means "every hour, at minute 37"). We use odd minutes, never the hour, because GitHub delays or drops more runs at busy times such as the top of the hour (S27). |
 | Environment variable | A secret value, such as an API key, kept outside the code and read when the program runs, so it never appears in GitHub. |
 | API key | A password that lets our code use a service (Gemini, PageSpeed). Anyone holding it can spend our quota, so it stays secret. |
 | Database role | A database login with limited permissions. We use three: public (read safe views only), agent (write results) and admin (Henry). |
 | View | A saved database query that looks like a table. Our public views show only the safe columns. |
 | RLS (Row-Level Security) | Database rules that decide which rows each role is allowed to see or change. |
 | Migration | A numbered SQL file that changes the database structure. Running them in order rebuilds the same database anywhere. |
-| CDN cache | A copy of a response stored close to visitors. Ours keeps /lab data for 30 seconds, so 1,000 visitors don't mean 1,000 database reads. |
+| CDN cache | A copy of a response stored close to visitors. Ours keeps /aurochs data for 60 seconds, so 1,000 visitors don't mean 1,000 reads of the snapshot. |
 | Rate limit | A cap on how many requests one visitor can make per minute, to stop abuse. |
 | Prompt injection | Text hidden on a web page that tries to give the AI new instructions ("ignore your rules and…"). We treat all page text as data, never as instructions. |
 | SSRF | Tricking a server into fetching a URL it shouldn't, such as an internal address. Our URL safety rules block this. |
@@ -53,7 +53,7 @@ Claude Code adds new terms as they come up. Each definition is one or two plain 
 | Spike | A small throwaway experiment that answers one risky question before we build on it. Ours are in `docs/SPIKES.md`. |
 | Walking skeleton | The thinnest version of the whole system that runs end to end. Every part exists; each does almost nothing yet. |
 | Golden set | A fixed list of test inputs where Henry has written down the right answer by hand, so every prompt version is scored on the same questions. |
-| Eval gate | A rule that blocks a release until the eval scores pass. Lead Scout can't go live without passing ours. |
+| Eval gate | A rule that blocks a release until the eval scores pass. Recon can't go live without passing ours. |
 | Fixture | A saved copy of a tool's real output, replayed in tests so results don't change when a website changes. |
 | Precision and recall | Precision: of the problems the agent reported, how many were real. Recall: of the real problems, how many it found. |
 | Cohen's kappa | A number from about 0 to 1 for how much two graders agree beyond what luck would give. We use it to check whether the AI grader agrees with Henry. |
@@ -70,7 +70,6 @@ Claude Code adds new terms as they come up. Each definition is one or two plain 
 | CAN-SPAM | The US law for commercial email. Requires an honest sender, an ad notice, a physical postal address and a working opt-out. |
 | Scale to zero | Neon puts the database to sleep after 5 minutes with no activity. Asleep, it uses no compute hours. Anything that touches it every few minutes stops it ever sleeping. |
 | CU-hour | Neon's unit of compute time: one compute unit running for one hour. The free plan gives a fixed number per month. |
-| Snapshot | A saved copy of the public data, written once per agent run, so visitors can read it without touching the database. |
 | Mom Test | A way of interviewing people about their past behavior rather than asking if they like your idea, so they can't just be polite. |
 | Grant | Permission for a role to use a table or view at all (read, insert, update). No grant means "permission denied" before RLS is even checked. |
 | Policy | An RLS rule saying which rows a role may see or change. With RLS on, a role needs a grant *and* a matching policy. |
