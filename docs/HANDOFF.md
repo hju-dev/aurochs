@@ -2,7 +2,7 @@
 
 **Read this first in every new session**, before the rest of the "Read these first" list in `CLAUDE.md`. At the end of a session, Claude rewrites this file: what's done, what's next, and what the next session must not forget. Keep it to one screen; detail belongs in the build journal and the other docs.
 
-Last updated: Dec 3, 2026, about 17:50 ICT (local session). Sessions run **locally** on Henry's machine (Claude Code in `C:\Users\h\aurochs`, renamed from `agent-lab` on Dec 3, or `C:\Users\h\HJU.dev`).
+Last updated: Dec 14, 2026 (local session; item 2 rechecked). Sessions run **locally** on Henry's machine (Claude Code in `C:\Users\h\aurochs`, renamed from `agent-lab` on Dec 3, or `C:\Users\h\HJU.dev`).
 
 ## State
 
@@ -17,7 +17,9 @@ Last updated: Dec 3, 2026, about 17:50 ICT (local session). Sessions run **local
 ## Next, in order
 
 1. **Waiting on Henry:** his Digital Home workflow text, for a Digital Home section in the dashboard. It never arrived; ask once.
-2. **Check:** Healthchecks `agent-lab heartbeat` at period 1 hour, grace 11 hours (needs Henry's login; unverified since Nov 11). Verified Dec 3: the `node_modules` URL is a 404, and ADR-0017's site half (12 h stale badge, "several times a day" copy) is in `LabApp.tsx` with tests.
+2. **Decide: the 12-hour thresholds no longer fit (checked Dec 14).** Healthchecks (now named `aurochs-heartbeat`) is set to period 1 hour, grace 11 hours, as ADR-0017 says (Henry's screenshot, Dec 3). But ADR-0017 assumed gaps of 4–9 hours between Med Bay runs. From Nov 30 to Dec 14, GitHub ran it 30 times: median gap 12.3 hours, longest 21.7, and 15 of 29 gaps over 12 hours. So the heartbeat goes DOWN and emails about every other gap (November: 29 downtimes, 85.93% "uptime"), and /aurochs shows its stale badge about as often. Proposed: raise both to 24 hours (grace 23 hours) in a new ADR superseding that part of ADR-0017. Waiting on Henry.
+   - Also verified Dec 14: the `node_modules` URL is a 404, `/lab` redirects with a 308, `/aurochs` is up, the snapshot is fresh (Med Bay at 10:19 UTC), the daily audit ran every day Dec 7–14, and Neon is at 1.1 CU-hours used, 5.4 projected for the month (Dec 7 `neon-usage` run; the limit for the SP4 pass was 40).
+   - The DOWN emails go to whichever address the check's email integration names in Healthchecks (Integrations page). Aurochs only pings `HEALTHCHECK_URL`; no address is set in this repo.
 3. **Phase 3/4 leftovers:**
    - the one-hour `/api/lab/state` no-wake test
    - Lighthouse CI on /aurochs
