@@ -96,3 +96,4 @@ Every doc here follows one rule: **replace judgment with evidence, and assumptio
 | [0022](adr/0022-repo-renamed-aurochs.md) | The repo is `hju-dev/aurochs` and the local folder `C:\Users\h\aurochs`; the other old names stay | Accepted |
 | [0023](adr/0023-aurochs-page-in-next-js.md) | /aurochs is React components inside the Next.js site; no Vite build | Accepted |
 | [0024](adr/0024-palettes-moved-out-of-the-repo.md) | The color palettes live in Henry's private design notes, not in this repo | Accepted |
+| [0025](adr/0025-stale-and-alert-after-24-hours.md) | The /aurochs stale badge and the heartbeat alert fire after 24 hours, not 12 (supersedes part of ADR-0017) | Accepted |
