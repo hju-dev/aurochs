@@ -20,7 +20,7 @@ Last updated: Dec 14, 2026 (local session; item 2 rechecked). Sessions run **loc
 2. **24-hour thresholds (ADR-0025, Henry, Dec 14).** Med Bay's gaps grew to a median of 12.3 hours (longest 21.7, Nov 30–Dec 14), so the 12-hour heartbeat and stale badge went off about every other gap. Both moved to 24 hours:
    - **Done Dec 15:** Henry set `aurochs-heartbeat` to grace **23 hours** (period 1 hour) on healthchecks.io.
    - **Done Dec 15:** the 24-hour `STALE_AFTER_MS` is live on /aurochs ([hju-dev/portfolio#39](https://github.com/hju-dev/portfolio/pull/39), checked in the production code).
-   - **Flagged, not changed:** runs now happen once to three times a day, so "several times a day" (the /aurochs copy, the schedule label from migration 005, the chat's knowledge) is generous. Henry decides whether to reword it.
+   - **Reworded Dec 15 (Henry's OK):** runs happen once to three times a day, so "several times a day" became "at least daily": the schedule label (migration 009) and the portfolio's /aurochs copy, projects page and chat knowledge. The Oct dev log entry on the about page stays as written.
    - Also verified Dec 14: the `node_modules` URL is a 404, `/lab` redirects with a 308, `/aurochs` is up, the snapshot is fresh (Med Bay at 10:19 UTC), the daily audit ran every day Dec 7–14, and Neon is at 1.1 CU-hours used, 5.4 projected for the month (Dec 7 `neon-usage` run; the limit for the SP4 pass was 40).
    - The DOWN emails go to whichever address the check's email integration names in Healthchecks (Integrations page). Aurochs only pings `HEALTHCHECK_URL`; no address is set in this repo.
 3. **Phase 3/4 leftovers:**

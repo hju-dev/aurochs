@@ -10,7 +10,7 @@ The project is themed as a spaceship (ADR-0019). The internal ids are older than
 
 | Ship name | Internal id / old name | What it does | Status (Dec 4, 2026) |
 | --- | --- | --- | --- |
-| **Med Bay** | `site-doctor` (Site Doctor) | Plain scheduled script, no AI loop. Uptime checks of client sites (scheduled hourly; GitHub actually fires it a few times a day), a daily audit (PageSpeed etc.), findings to the work queue, monthly client reports | Live |
+| **Med Bay** | `site-doctor` (Site Doctor) | Plain scheduled script, no AI loop. Uptime checks of client sites (scheduled hourly; GitHub actually fires it once to three times a day), a daily audit (PageSpeed etc.), findings to the work queue, monthly client reports | Live |
 | **Recon** | `lead-scout` (Lead Scout) | The one real AI agent. Audits a site a prospective buyer shared on a freelance platform and drafts a proposal. Gemini function calling inside a hand-written loop | Not built yet; can't go live until the eval gate in `docs/EVALS.md` passes |
 | **Airlock** | Approval Desk | The approval queue. Every finding and draft waits here for Henry to approve, edit or reject. Nothing is ever auto-sent | Partly built (work-queue board) |
 | **Forge** | Studio | Five Claude Code subagents that build client sites: Strategist, Copywriter, Designer, Builder, Auditor, with three approval gates (brief, design, final preview) | Planned (phases 11–14); docs and playbooks exist |
