@@ -21,7 +21,7 @@ the intro, direct links and the collapsible FAQ), read `plans/CONTACT_PAGE.md` t
 > | `tests/contact.test.js` | unchanged |
 > | `dashboard/db/*.sql` | the dashboard now lives in this app; the `enquiries` table and the insert-only `enquiry_writer` role are described at the top of `src/server/contact-handler.js` |
 >
-> Live example: https://hju-dev.vercel.app/contact
+> Live example: https://hju-dev.net/contact
 
 ## 1. What it is
 
@@ -52,7 +52,7 @@ All on this machine, in `C:\Users\h\HJU.dev`:
 | `dashboard/db/schema.sql` (`enquiries`), `dashboard/db/enquiry-writer-role.sql` | Table and the insert-only login. |
 | `privacy.html`, "the contact form" | The disclosure wording to adapt. |
 
-Live example: https://hju-dev.vercel.app/contact.html
+Live example: https://hju-dev.net/contact.html
 
 ## 3. The config format
 
