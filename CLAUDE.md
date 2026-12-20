@@ -36,7 +36,7 @@ The project is a spaceship, **Aurochs** (ADR-0019). Its parts: Med Bay, Recon, A
 - **Recon:** a real tool-using agent. Gemini function calling inside a hand-written loop.
 - **Kanban boards (ADR-0021):** the customer journey, the work queue and Forge builds. Cards are private (dashboard); /aurochs shows counts per column only.
 - **/aurochs:** a public page on hju-dev.vercel.app with live status, run replays, quality stats and /aurochs/how-it-works.
-- **Private admin ("/aurochs/admin" in the PRD):** private (Henry only, `requireOwner()`). The approval queue, quality data, leads and sites. Built as pages in Henry's existing dashboard (`hju-dev.vercel.app/dashboard`), not a separate app (ADR-0016).
+- **Private admin ("/aurochs/admin" in the PRD):** private (Henry only, `requireOwner()`). The approval queue, quality data, leads and sites. Built as pages in Henry's existing dashboard, Control (`hju-dev.vercel.app/control`), not a separate app (ADR-0016).
 
 ## Repos
 

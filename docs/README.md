@@ -9,6 +9,7 @@ Every doc here follows one rule: **replace judgment with evidence, and assumptio
 | File | What it's for | Who reads it |
 | --- | --- | --- |
 | [PROJECT_BRIEF.md](PROJECT_BRIEF.md) | One-file orientation for any coding agent: the ship names, both repos, the data flow, the stack and the rules that must not break | Coding agents |
+| [design/EXPERIENCE_DISCOVERY.md](design/EXPERIENCE_DISCOVERY.md) | The /aurochs and Control redesign: the ship register (what is live, partial or planned), Henry's decisions and the open questions | Henry, design sessions |
 | [agents/](agents/) | Setup for the engineering skills (to-tickets, triage, to-spec, domain-modeling): where issues live, the triage labels, and how to read the glossary and ADRs | Coding agents |
 | [HANDOFF.md](HANDOFF.md) | Where the last session stopped, what's next, and the gotchas. Read first; rewritten at the end of every session | Claude Code, Henry |
 | [OPERATOR_MANUAL.md](OPERATOR_MANUAL.md) | Setup, daily build routine, running it once live | Henry |
