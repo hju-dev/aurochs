@@ -17,7 +17,7 @@ Code ids keep their old names (ADR-0019, ADR-0022): `site-doctor`, `lead-scout`,
 | **Forge** | The site-building team of five subagents: Strategist, Copywriter, Designer, Builder, Auditor. | Studio |
 | **Reactor** | The tested foundation (back end, SEO, core features) every Digital Home is built on. Forge changes the design and content, never Reactor (ADR-0018). | Digital Home foundation, template |
 | **/aurochs** | The public page on hju-dev.vercel.app that shows the ship's live status from the snapshot (ADR-0020). | /lab |
-| **Dashboard** | Henry's private admin at `/dashboard`, behind `requireOwner()`: the boards, the Airlock, leads and sites (ADR-0016). | /aurochs/admin (the PRD's old name) |
+| **Control** | Henry's private dashboard at `/control`, behind `requireOwner()`: the boards, the Airlock, leads and sites (ADR-0016). | /aurochs/admin (the PRD's old name), `/dashboard` (its old path) |
 
 ## What clients buy
 
