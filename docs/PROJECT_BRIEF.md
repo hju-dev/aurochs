@@ -23,7 +23,7 @@ What clients buy is a **Digital Home**, in **Pod**, **Hab** and **Station** tier
 | Repo | Local clone | What lives there |
 | --- | --- | --- |
 | `hju-dev/aurochs` (public; was `hju-dev/agent-lab`, ADR-0022) | `C:\Users\h\aurochs` | The agents (Node 24 LTS + TypeScript run with `tsx`), SQL migrations, GitHub Actions workflows, Vitest tests, and **all project docs** (`docs/` is the only source of truth) |
-| `hju-dev/portfolio` (Henry's Next.js site, hju-dev.vercel.app) | `C:\Users\h\HJU.dev` | The public page `/aurochs` (`src/app/(inner)/aurochs/page.tsx`, components in `src/components/lab/`), the public API `src/app/api/lab/state/route.ts`, and the private admin pages in Control, `/control` (ADR-0016) |
+| `hju-dev/portfolio` (Henry's Next.js site, hju-dev.net) | `C:\Users\h\HJU.dev` | The public page `/aurochs` (`src/app/(inner)/aurochs/page.tsx`, components in `src/components/lab/`), the public API `src/app/api/lab/state/route.ts`, and the private admin pages in Control, `/control` (ADR-0016) |
 
 Henry must give an explicit go-ahead for every merge or push to main in the portfolio repo. In `hju-dev/aurochs`, the agent may merge its own PRs once CI passes.
 
@@ -38,7 +38,7 @@ GitHub Actions (cron, odd minutes)
        │    └─ SET lab:snapshot in Upstash Redis   ← last step of every run
        └─ pings Healthchecks.io (heartbeat)
 
-Visitor → hju-dev.vercel.app/aurochs → /api/lab/state → reads lab:snapshot from Upstash only
+Visitor → hju-dev.net/aurochs → /api/lab/state → reads lab:snapshot from Upstash only
 Henry   → /control (Google sign-in + OWNER_EMAILS, requireOwner()) → reads/moves cards in Neon (lab_admin)
 ```
 

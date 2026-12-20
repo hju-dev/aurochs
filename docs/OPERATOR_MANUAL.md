@@ -19,8 +19,8 @@ This is the document to keep open: it takes you from an empty folder to a runnin
 | Agent code | GitHub: `hju-dev/aurochs` | Med Bay, Recon |
 | Agent runs and logs | GitHub → agent-lab → **Actions** tab | Checking runs worked |
 | Database | Neon console, the agent-lab project, `lab` schema | Everything the agents record |
-| Public page | hju-dev.vercel.app/aurochs | What visitors see |
-| Your desk | hju-dev.vercel.app/aurochs/admin | Approving work, adding leads (after phase 5) |
+| Public page | hju-dev.net/aurochs | What visitors see |
+| Your desk | hju-dev.net/aurochs/admin | Approving work, adding leads (after phase 5) |
 
 ## Part 1 · Setup, before day 1 (about half a day, plus Day 0)
 
@@ -34,8 +34,8 @@ Keep every key in a password manager, never in a note or a chat.
 - [ ] **PageSpeed Insights API key:** in Google Cloud Console, in the same project, enable the PageSpeed Insights API under APIs & Services, then create a second, separate API key under Credentials, restricted to the PageSpeed Insights API only. That makes two keys, each restricted to one API. Check its quota on the Quotas page and write it in `docs/SOURCES.md`.
 - [ ] **Resend:** skip for now. Resend only sends from a domain you own (checked Oct 17, 2026). Your alerts come from GitHub and Healthchecks instead (ADR-0007).
 - [ ] **Healthchecks.io:** create a free account and one check called "agent-lab heartbeat". Copy its ping URL. Spike SP6 tests whether its alert emails reach you.
-- [ ] **GA4:** add a data stream for hju-dev.vercel.app, or reuse your existing property.
-- [ ] **Google Search Console:** add hju-dev.vercel.app as a URL-prefix property and verify it with the HTML tag or file method (you can't use DNS on a vercel.app address). Submit the sitemap once the site has one. Free, about 15 minutes.
+- [ ] **GA4:** add a data stream for hju-dev.net, or reuse your existing property.
+- [ ] **Google Search Console:** add hju-dev.net as a URL-prefix property and verify it with the HTML tag or file method (or add a Domain property instead and verify it with a DNS record at Porkbun). Submit the sitemap once the site has one. Free, about 15 minutes.
 - [ ] **Google Keyword Planner (optional):** open it through a Google Ads account. If it asks for a payment card or billing details, stop and skip it; GSC and Semrush's free searches cover you.
 - [ ] **Clerk:** reuse your existing account and create an application for /aurochs/admin. Your user ID comes later, in phase 5.
 - [ ] **Immigration lawyer:** book the appointment. Questions are in `docs/VALIDATION_PLAN.md`. Pitches stay switched off until they confirm.

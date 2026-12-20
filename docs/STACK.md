@@ -22,7 +22,7 @@ Reviewed October 29, 2026 against Henry's tech-stack notes; updated Dec 8, 2026 
 | Uptime of client sites | Med Bay itself (static URLs for database-backed sites) | It *is* the monitoring product | ADR-0004, ADR-0011 |
 | Traces of what the AI did | `run_steps` + run replay (F9) | Built ourselves: that's the portfolio evidence | F4, F9 |
 | Analytics | GA4 (already set up) | $0 | — |
-| Search data | Google Search Console on hju-dev.vercel.app | Free. Real search terms, indexed pages and errors for a site Henry owns | — |
+| Search data | Google Search Console on hju-dev.net | Free. Real search terms, indexed pages and errors for a site Henry owns | — |
 | Tests | In use: Vitest in both repos (+ React Testing Library for /aurochs), Playwright with axe-core in the portfolio. Planned: Lighthouse CI on /aurochs, promptfoo (free grader model) for Recon's evals | All free | DONE_CHECKS, EVALS |
 
 ## Forge client builds: defaults, chosen per client

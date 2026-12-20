@@ -35,8 +35,8 @@ The project is a spaceship, **Aurochs** (ADR-0019). Its parts: Med Bay, Recon, A
 - **Med Bay:** a plain scheduled script (no agent loop). Hourly uptime, a daily audit, findings sent to the approval queue, monthly client reports.
 - **Recon:** a real tool-using agent. Gemini function calling inside a hand-written loop.
 - **Kanban boards (ADR-0021):** the customer journey, the work queue and Forge builds. Cards are private (dashboard); /aurochs shows counts per column only.
-- **/aurochs:** a public page on hju-dev.vercel.app with live status, run replays, quality stats and /aurochs/how-it-works.
-- **Private admin ("/aurochs/admin" in the PRD):** private (Henry only, `requireOwner()`). The approval queue, quality data, leads and sites. Built as pages in Henry's existing dashboard, Control (`hju-dev.vercel.app/control`), not a separate app (ADR-0016).
+- **/aurochs:** a public page on hju-dev.net with live status, run replays, quality stats and /aurochs/how-it-works.
+- **Private admin ("/aurochs/admin" in the PRD):** private (Henry only, `requireOwner()`). The approval queue, quality data, leads and sites. Built as pages in Henry's existing dashboard, Control (`hju-dev.net/control`), not a separate app (ADR-0016).
 
 ## Repos
 
