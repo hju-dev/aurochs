@@ -5,7 +5,7 @@
 create table lab.airlock_decisions (
   id text primary key,
   card_id text not null unique references lab.board_cards (id),
-  kind text not null default 'finding' check (kind in ('finding', 'draft')),
+  kind text not null check (kind in ('finding', 'draft', 'manual')), -- Med Bay, an AI draft (Phase 5), or a card Henry added
   outcome text not null check (outcome in ('approved', 'approved_edited', 'rejected')),
   reject_reason text check (reject_reason in ('false_alarm', 'already_fixed', 'not_worth_it', 'duplicate', 'other')),
   note text check (char_length(note) <= 500),
