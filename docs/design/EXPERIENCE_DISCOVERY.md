@@ -30,6 +30,15 @@ Every visual idea must map to a row here. Status words: **live** (runs and produ
   5. Recorded replays of real Med Bay runs before live Recon replays.
 - **Dec 20, Henry (interview Q1):** show the full ship as a blueprint (option B). Med Bay is lit and working; Recon, Forge and Reactor are drawn as wireframes marked as not built yet, each with one line on what it will do.
 
+- **Dec 21, Henry (interview Q2):** after comparing three throwaway sketches (deck plan, systems map, 3D ship), Henry picked **C, a 3D ship**. The sketches are on the branch `prototype/ship-layouts` (`prototype-ship/index.html`).
+- **Dec 21, Henry:** the public ship design is **paused**. The system comes first: build what works for Henry (the private side) before what visitors see. The interview resumes at question 3 once the system has more to show.
+- **Dec 21, Henry:** wants the ship to look "a bit more like the Great Fox from Star Fox". Recorded as a mood reference only: Great Fox is a Nintendo design, so the public ship must not copy it or be recognizable as it. Take the general idea (a large carrier with a long hull, swept wings and a forked bow) and design an original vessel.
+
+## Notes for when the ship design resumes
+
+- Option C needs a no-WebGL fallback with the same meaning (the deck plan or the systems map can be it), labels that work as buttons, a still frame for reduced motion, and three.js loaded only on /aurochs after first paint. Budget: Lighthouse mobile at least 90.
+- Pelagos OC-8 (Henry's AI BIBLE note): borrow the look (exploded technical drawings, clean callouts), not the tools the note pairs with it (CrewAI, LangGraph, CopilotKit), which conflict with ADR-0001 and ADR-0011. Not yet checked against the real site.
+
 ## Needs a new ADR before implementation
 
 - The PRD's design brief says "Avoid: film references, robot or brain imagery, 3D, emoji". The redesign may use characters, depth or 3D. Whatever is chosen replaces that line through an ADR.
