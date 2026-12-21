@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<!--
+  PROTOTYPE, throw away. Phase 2, question 2 of the Aurochs experience design (docs/design/EXPERIENCE_DISCOVERY.md):
+  how literal should the ship be? Three variants on one page, switchable with ?variant=A|B|C, the bottom bar or the
+  arrow keys. A: deck plan (cross-section). B: systems map (no hull). C: 3D ship (three.js from a CDN).
+  Data: the real public snapshot of Dec 21, 2026, pasted in. Nothing here is production code.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTOTYPE: Aurochs ship layouts</title>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
+</script>
+<style>
+  :root { --bg:#070b09; --panel:#0f1613; --ink:#eef2ef; --muted:#93a097; --line:rgba(194,211,200,.16);
+    --live:#a6e3bd; --plan:#8fb6e8; --human:#e9bd71; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace; --sans:Inter,system-ui,"Segoe UI",sans-serif; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); }
+  body { min-height:100vh; padding-bottom:5rem; }
+  header { max-width:1200px; margin:0 auto; padding:1.6rem 1.2rem .6rem; display:flex; flex-wrap:wrap; gap:.6rem 1.4rem; align-items:baseline; }
+  h1 { margin:0; font:650 2.1rem var(--sans); letter-spacing:-.05em; }
+  h1 span { color:var(--live); }
+  .pill { font:.75rem var(--mono); letter-spacing:.12em; color:var(--live); border:1px solid rgba(166,227,189,.3); border-radius:99px; padding:.3rem .6rem; }
+  .lede { flex-basis:100%; margin:0; color:#b7c1ba; max-width:62ch; line-height:1.6; font-size:.95rem; }
+  .legend { flex-basis:100%; display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; font:.75rem var(--mono); color:var(--muted); letter-spacing:.04em; }
+  .legend i { display:inline-block; width:.8rem; height:.8rem; margin-right:.4rem; vertical-align:-2px; border-radius:2px; }
+  .k-live { background:rgba(166,227,189,.25); border:1.5px solid var(--live); }
+  .k-plan { border:1.5px dashed var(--plan); }
+  .k-human { background:rgba(233,189,113,.2); border:1.5px solid var(--human); }
+  .k-lock { border:1.5px solid var(--muted); }
+  main { max-width:1200px; margin:0 auto; padding:0 1.2rem; }
+  .stage { position:relative; width:100%; }
+  svg.ship { width:100%; height:auto; display:block; }
+  svg text { font-family:var(--mono); }
+  .room { cursor:pointer; }
+  .room:focus { outline:none; }
+  .room:focus-visible .room-box, .room:hover .room-box { stroke-width:2.5; }
+  .flow-live { stroke:var(--live); stroke-width:2; stroke-dasharray:3 9; stroke-linecap:round; animation:flow 1.1s linear infinite; }
+  .flow-plan { stroke:var(--plan); stroke-width:1.4; stroke-dasharray:6 6; opacity:.6; }
+  .flow-human { stroke:var(--human); stroke-width:1.6; stroke-dasharray:2 5; }
+  @keyframes flow { to { stroke-dashoffset:-12; } }
+  @media (prefers-reduced-motion: reduce) { .flow-live { animation:none; } }
+  .note { color:var(--muted); font:.72rem var(--mono); margin:.8rem 0 0; line-height:1.6; }
+  .log { margin-top:1rem; border-top:1px solid var(--line); padding-top:.8rem; display:grid; gap:.3rem; font:.74rem var(--mono); color:#b7c1ba; }
+  .log b { color:var(--muted); font-weight:400; display:inline-block; min-width:7.5rem; }
+  /* the detail panel: right drawer on desktop, bottom sheet on phones */
+  .panel { position:fixed; z-index:20; background:var(--panel); border:1px solid var(--line); box-shadow:0 20px 60px rgba(0,0,0,.6);
+    right:1rem; top:1rem; bottom:5.2rem; width:380px; border-radius:14px; padding:1.3rem 1.3rem 1.5rem; overflow:auto; transform:translateX(120%); transition:transform .25s ease; }
+  .panel:not([data-open]) { visibility:hidden; transition:transform .25s ease, visibility 0s .25s; }
+  .panel[data-open] { transform:none; }
+  @media (max-width:700px) { .panel { left:.5rem; right:.5rem; top:auto; width:auto; height:62vh; bottom:4.8rem; transform:translateY(120%); } }
+  @media (prefers-reduced-motion: reduce) { .panel { transition:none; } }
+  .panel h2 { margin:.2rem 0 .1rem; font:650 1.5rem var(--sans); letter-spacing:-.03em; }
+  .panel .role { font:.75rem var(--mono); color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+  .chip { display:inline-block; font:.72rem var(--mono); letter-spacing:.1em; padding:.2rem .45rem; border-radius:4px; margin:.7rem .3rem 0 0; border:1px solid var(--line); color:var(--muted); }
+  .status { display:flex; gap:.5rem; align-items:center; margin:.9rem 0; font:.75rem var(--mono); }
+  .dot { width:.6rem; height:.6rem; border-radius:50%; flex:none; }
+  .dot.live { background:var(--live); } .dot.plan { border:1.5px dashed var(--plan); } .dot.human { background:var(--human); } .dot.lock { border:1.5px solid var(--muted); border-radius:2px; }
+  .panel p { line-height:1.6; color:#c7d0ca; font-size:.92rem; }
+  .panel dl { display:grid; grid-template-columns:auto 1fr; gap:.35rem 1rem; font:.74rem var(--mono); margin:1rem 0 0; }
+  .panel dt { color:var(--muted); } .panel dd { margin:0; }
+  .close { position:absolute; right:.8rem; top:.8rem; background:none; border:1px solid var(--line); color:var(--ink); border-radius:6px; font:.7rem var(--mono); padding:.3rem .5rem; cursor:pointer; }
+  /* variant C */
+  #three { width:100%; height:min(70vh,640px); border:1px solid var(--line); border-radius:14px; overflow:hidden; position:relative; background:radial-gradient(ellipse at 50% 40%,#0d1a15,#050806 70%); }
+  #three canvas { display:block; }
+  .label3d { position:absolute; left:0; top:0; transform:translate(-50%,-50%); font:.75rem var(--mono); letter-spacing:.08em; padding:.25rem .45rem; border-radius:4px; background:rgba(7,11,9,.75); border:1px solid var(--line); color:var(--ink); cursor:pointer; white-space:nowrap; }
+  .label3d.live { border-color:var(--live); color:var(--live); } .label3d.plan { border-style:dashed; border-color:var(--plan); color:var(--plan); }
+  .label3d.human { border-color:var(--human); color:var(--human); } .label3d.lock { color:var(--muted); }
+  .hint { position:absolute; left:1rem; bottom:.8rem; font:.75rem var(--mono); color:var(--muted); }
+  /* the prototype switcher: deliberately not part of the design */
+  .switcher { position:fixed; z-index:30; left:50%; bottom:1rem; transform:translateX(-50%); display:flex; align-items:center; gap:.4rem;
+    background:#fff; color:#111; border-radius:99px; padding:.35rem; box-shadow:0 8px 30px rgba(0,0,0,.5); font:600 .8rem system-ui; }
+  .switcher button { border:0; background:#111; color:#fff; width:2.2rem; height:2.2rem; border-radius:50%; font-size:1rem; cursor:pointer; }
+  .switcher span { padding:0 .7rem; min-width:13rem; text-align:center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Aurochs<span>.</span></h1>
+  <span class="pill">● LIVE · last run 0 h ago</span>
+  <p class="lede">A ship of small programs that do real work for my web business. Lit rooms are running. Blueprint rooms are planned. Nothing leaves the ship until I approve it in the Airlock.</p>
+  <div class="legend"><span><i class="k-live"></i>running</span><span><i class="k-plan"></i>planned, not built yet</span><span><i class="k-human"></i>needs a person</span><span><i class="k-lock"></i>captain only</span></div>
+</header>
+<main><div class="stage" id="stage"></div></main>
+
+<aside class="panel" id="panel" aria-live="polite" role="dialog" aria-label="Details"></aside>
+<nav class="switcher" aria-label="Prototype variants">
+  <button type="button" id="prev" aria-label="Previous variant">←</button><span id="vlabel"></span><button type="button" id="next" aria-label="Next variant">→</button>
+</nav>
+
+<script type="module">
+// ---------- the real public snapshot, Dec 21, 2026 ----------
+const SNAP = {"generated_at":"2026-12-21T09:30:05.489Z","agents":[{"id":"lead-scout","status":null,"label":"Planned","last":null,"summary":null},{"id":"site-doctor","status":"succeeded","label":"At least daily","last":"2026-12-21T09:30:04.703Z","summary":"Checked 5 sites: all up"}],"stats":{"runs_this_week":32,"sites_monitored":5,"uptime_30d":100},"sites":[{"name":"Big T's Bakery","uptime":100,"perf":90,"up":null},{"name":"Grass Roots Sports","uptime":100,"perf":100,"up":null},{"name":"Memory Matters","uptime":100,"perf":60,"up":true}],"events":[{"t":"2026-12-21T09:30:04.796Z","text":"Checked 5 sites: all up"},{"t":"2026-12-21T02:31:06.112Z","text":"Checked 5 sites: all up"},{"t":"2026-12-21T01:39:30.336Z","text":"Audited 5 sites"},{"t":"2026-12-20T22:41:47.759Z","text":"Checked 5 sites: all up"},{"t":"2026-12-20T18:44:43.317Z","text":"Checked 5 sites: all up"},{"t":"2026-12-20T13:41:14.743Z","text":"Checked 5 sites: all up"}],"boards":{"journey":{"lead":0,"proposal":0,"client":0,"life_support":0},"work":{"new":4,"airlock":0,"approved":0,"done":0,"rejected":0},"forge":{"brief":0,"gate_brief":0,"design":0,"gate_design":0,"build":0,"gate_preview":0,"launched":0}}}
+const ict = (iso) => new Date(iso).toLocaleString('en-US', { timeZone:'Asia/Bangkok', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }) + ' ICT'
+const med = SNAP.agents.find((a) => a.id === 'site-doctor')
+const waiting = SNAP.boards.work.airlock
+
+// ---------- the ship register: every room maps to a real system ----------
+const PARTS = {
+  bridge:  { name:'Bridge', role:'Control · captain only', kind:'HENRY', state:'lock', status:'LOCKED · sign in to open',
+    text:'Where I run the ship: alerts, tasks, boards, renewals and inquiries. Visitors see the door; signed in, the same rooms open up with the real cards and the approve and reject buttons.' },
+  medbay:  { name:'Med Bay', role:'uptime and audits', kind:'SCRIPT · not AI', state:'live', status:`IDLE · runs ${med.label.toLowerCase()}`,
+    text:'Checks the sites I maintain for downtime, and audits their speed, SSL and links every morning. A plain scheduled program, no AI: it follows the same steps every time.',
+    data:[['last run', ict(med.last)], ['latest', med.summary], ['runs this week', SNAP.stats.runs_this_week], ['sites', `${SNAP.stats.sites_monitored} (3 shown with permission)`], ['30-day uptime', SNAP.stats.uptime_30d + '%']] },
+  airlock: { name:'Airlock', role:'the approval queue', kind:'HUMAN GATE', state:'human', status: waiting ? `WAITING · ${waiting} for my approval` : 'IDLE · nothing waiting',
+    text:'The only way out of the ship. Everything an agent writes stops here until I approve, edit or reject it. Nothing is ever sent automatically.',
+    data:[['waiting', waiting], ['new findings in the queue', SNAP.boards.work.new], ['sent without approval', '0, by design']] },
+  recon:   { name:'Recon', role:'audits for freelance leads', short:'freelance leads', kind:'AI AGENT', state:'plan', status:'PLANNED · not built yet',
+    text:'Will audit a site a buyer shares on a freelance platform and draft a proposal for my approval. A real tool-using agent: it chooses which checks to run, up to 8 steps per lead.',
+    data:[['ships after', 'its accuracy test (eval gate) passes']] },
+  forge:   { name:'Forge', role:'the site-building team', short:'site builders', kind:'5 AI HELPERS', state:'plan', status:'PLANNED · not built yet',
+    text:'Will be five AI helpers (strategist, copywriter, designer, builder, auditor) that build client sites, stopping at three gates where I approve the brief, the design and the final preview.' },
+  reactor: { name:'Reactor', role:'the foundation', kind:'FOUNDATION', state:'plan', status:'PLANNED · not built yet',
+    text:'Will be the tested base every client site is built on: back end, SEO and core features. Forge changes the look and the words, never the foundation.' },
+  log:     { name:'Ship\'s log', role:'what happened, in order', kind:'RECORD', state:'live', status:`${SNAP.events.length} recent entries`,
+    text:'Every run writes a one-line public entry. The private details stay on the Bridge.', data: SNAP.events.map((e) => [ict(e.t), e.text]) },
+}
+const COLOR = { live:'var(--live)', plan:'var(--plan)', human:'var(--human)', lock:'var(--muted)' }
+const FILL = { live:'rgba(166,227,189,.13)', plan:'url(#grid)', human:'rgba(233,189,113,.12)', lock:'rgba(255,255,255,.03)' }
+
+// ---------- the shared detail panel ----------
+const panel = document.getElementById('panel')
+let lastFocus = null
+function openPart(id) {
+  const p = PARTS[id]; if (!p) return
+  lastFocus = document.activeElement
+  panel.innerHTML = ''
+  const add = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text !== undefined) el.textContent = text; panel.append(el); return el }
+  const close = add('button', 'close', 'close · esc'); close.type = 'button'; close.onclick = closePanel
+  add('div', 'role', p.role); add('h2', '', p.name); add('span', 'chip', p.kind)
+  const st = add('div', 'status'); const d = document.createElement('span'); d.className = 'dot ' + p.state; st.append(d, document.createTextNode(p.status))
+  add('p', '', p.text)
+  if (p.data) { const dl = add('dl'); for (const [k, v] of p.data) { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd) } }
+  panel.dataset.open = ''; close.focus()
+}
+function closePanel() { delete panel.dataset.open; lastFocus?.focus?.() }
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel() })
+
+// ---------- SVG helpers ----------
+const NS = 'http://www.w3.org/2000/svg'
+const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent?.append(n); return n }
+function defs(svg) {
+  const d = el('defs', {}, svg)
+  const pat = el('pattern', { id:'grid', width:14, height:14, patternUnits:'userSpaceOnUse' }, d)
+  el('path', { d:'M14 0H0V14', fill:'none', stroke:'rgba(143,182,232,.13)', 'stroke-width':1 }, pat)
+  const m = el('marker', { id:'arrow', viewBox:'0 0 10 10', refX:8, refY:5, markerWidth:6, markerHeight:6, orient:'auto-start-reverse' }, d)
+  el('path', { d:'M0 0L10 5L0 10z', fill:'var(--muted)' }, m)
+}
+function room(svg, id, x, y, w, h, opts = {}) {
+  const p = PARTS[id]
+  const g = el('g', { class:'room', tabindex:0, role:'button', 'aria-label':`${p.name}, ${p.status}` }, svg)
+  el('rect', { class:'room-box', x, y, width:w, height:h, rx:opts.rx ?? 6, fill:FILL[p.state], stroke:COLOR[p.state], 'stroke-width':1.5, 'stroke-dasharray': p.state === 'plan' ? '6 5' : 'none' }, g)
+  const t = el('text', { x:x + 12, y:y + 24, fill:'var(--ink)', 'font-size':15, 'font-weight':600 }, g); t.textContent = p.name
+  const r = el('text', { x:x + 12, y:y + 42, fill:'var(--muted)', 'font-size':10, 'letter-spacing':'.06em' }, g); r.textContent = (w < 200 && p.short ? p.short : p.role).toUpperCase()
+  if (h > 70) { const s = el('text', { x:x + 12, y:y + h - 14, fill:COLOR[p.state], 'font-size':10 }, g); s.textContent = p.status }
+  g.addEventListener('click', () => openPart(id))
+  g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPart(id) } })
+  return g
+}
+const line = (svg, d, cls, arrow) => el('path', { d, fill:'none', class:cls, 'marker-end': arrow ? 'url(#arrow)' : '' }, svg)
+const label = (svg, x, y, text, color = 'var(--muted)', size = 10, anchor = 'start') => { const t = el('text', { x, y, fill:color, 'font-size':size, 'text-anchor':anchor, 'letter-spacing':'.05em' }, svg); t.textContent = text; return t }
+const narrow = () => innerWidth < 700
+
+// ---------- A: deck plan ----------
+function variantA(stage) {
+  const svg = el('svg', { class:'ship', role:'group', 'aria-label':'Deck plan of the ship Aurochs' }); stage.append(svg); defs(svg)
+  if (!narrow()) {
+    svg.setAttribute('viewBox', '0 0 1200 560')
+    // the hull, bow to the right, engines on the left
+    el('path', { d:'M110 90 L960 90 Q1150 100 1185 300 Q1150 500 960 510 L110 510 Q90 300 110 90 Z', fill:'rgba(255,255,255,.015)', stroke:'rgba(194,211,200,.45)', 'stroke-width':1.5 }, svg)
+    for (const y of [170, 300, 430]) el('path', { d:`M110 ${y - 34} L60 ${y - 24} L60 ${y + 24} L110 ${y + 34}`, fill:'none', stroke:'rgba(194,211,200,.3)' }, svg)
+    el('line', { x1:130, y1:300, x2:1100, y2:300, stroke:'rgba(194,211,200,.12)', 'stroke-dasharray':'2 6' }, svg)
+    for (let i = 0; i < 5; i++) el('circle', { cx:1060 + i * 18, cy:300 + (i % 2 ? 12 : -12), r:3, fill:'rgba(194,211,200,.25)' }, svg)
+    room(svg, 'recon', 140, 110, 240, 170); room(svg, 'forge', 140, 320, 240, 110); room(svg, 'reactor', 140, 440, 470, 52)
+    room(svg, 'airlock', 420, 110, 190, 320); room(svg, 'medbay', 650, 110, 260, 170); room(svg, 'log', 650, 320, 260, 110)
+    room(svg, 'bridge', 950, 170, 150, 230, { rx:18 })
+    // flows: Med Bay reaches out to the sites, findings go to the Airlock, only the Airlock opens to the outside
+    line(svg, 'M780 110 L780 40', 'flow-live'); label(svg, 790, 36, `CLIENT SITES · ${SNAP.stats.sites_monitored} monitored`, 'var(--live)')
+    line(svg, 'M650 200 L612 200', 'flow-live', true); line(svg, 'M380 195 L418 195', 'flow-plan', true); line(svg, 'M380 375 L418 375', 'flow-plan', true)
+    line(svg, 'M515 430 L515 545', 'flow-human', true); label(svg, 525, 548, 'OUTSIDE: clients and buyers · only through the Airlock, only with my approval', 'var(--human)')
+    line(svg, 'M950 380 Q790 520 612 415', 'flow-human'); label(svg, 800, 470, "captain's key", 'var(--human)', 10, 'middle')
+  } else {
+    svg.setAttribute('viewBox', '0 0 400 1040')
+    // the ship stands up on phones: bow at the top
+    el('path', { d:'M40 150 Q60 20 200 10 Q340 20 360 150 L360 960 L40 960 Z', fill:'rgba(255,255,255,.015)', stroke:'rgba(194,211,200,.45)', 'stroke-width':1.5 }, svg)
+    for (const x of [100, 200, 300]) el('path', { d:`M${x - 30} 960 L${x - 22} 1000 L${x + 22} 1000 L${x + 30} 960`, fill:'none', stroke:'rgba(194,211,200,.3)' }, svg)
+    room(svg, 'bridge', 120, 60, 160, 110, { rx:18 })
+    room(svg, 'medbay', 60, 200, 280, 130); room(svg, 'log', 60, 345, 280, 80)
+    room(svg, 'airlock', 60, 455, 280, 150)
+    room(svg, 'recon', 60, 640, 135, 150); room(svg, 'forge', 205, 640, 135, 150); room(svg, 'reactor', 60, 805, 280, 120)
+    line(svg, 'M200 330 L200 345', 'flow-live'); line(svg, 'M60 260 L18 260 L18 520 L58 520', 'flow-live', true)
+    line(svg, 'M128 640 L128 608', 'flow-plan', true); line(svg, 'M272 640 L272 608', 'flow-plan', true)
+    line(svg, 'M340 530 L392 530', 'flow-human', true); label(svg, 386, 520, 'OUT', 'var(--human)', 10, 'end')
+  }
+  const note = document.createElement('p'); note.className = 'note'
+  note.textContent = 'A · Deck plan: a cross-section you look into, like an engineering drawing. Click or tab to any room. The bridge is the private Control panel; on a phone the ship stands upright.'
+  stage.append(note)
+}
+
+// ---------- B: systems map ----------
+function variantB(stage) {
+  const svg = el('svg', { class:'ship', role:'group', 'aria-label':'Systems map of Aurochs' }); stage.append(svg); defs(svg)
+  if (!narrow()) {
+    svg.setAttribute('viewBox', '0 0 1200 600')
+    const cols = [['WHERE WORK COMES FROM', 40], ['THE SYSTEMS', 330], ['THE ONLY WAY OUT', 640], ['WHAT REACHES PEOPLE', 940]]
+    for (const [t, x] of cols) label(svg, x, 30, t, 'rgba(194,211,200,.5)', 10)
+    // inputs (plain boxes, not systems)
+    const box = (x, y, w, h, t1, t2, color) => { el('rect', { x, y, width:w, height:h, rx:6, fill:'none', stroke:color, 'stroke-opacity':.5 }, svg); label(svg, x + 12, y + 24, t1, 'var(--ink)', 12); if (t2) label(svg, x + 12, y + 42, t2, 'var(--muted)', 9) }
+    box(40, 70, 220, 64, 'Client sites', `${SNAP.stats.sites_monitored} monitored`, 'var(--live)')
+    box(40, 250, 220, 64, 'A buyer shares a site', 'on a freelance platform', 'var(--plan)')
+    box(40, 430, 220, 64, 'A client signs off a brief', 'for a new site', 'var(--plan)')
+    room(svg, 'medbay', 330, 50, 240, 110); room(svg, 'recon', 330, 230, 240, 110); room(svg, 'forge', 330, 410, 240, 100); room(svg, 'reactor', 330, 524, 240, 52)
+    room(svg, 'airlock', 640, 50, 220, 526)
+    box(940, 70, 220, 64, 'Monthly client report', 'I send it myself', 'var(--human)')
+    box(940, 250, 220, 64, 'Proposal', 'I send it on the platform', 'var(--plan)')
+    box(940, 430, 220, 64, 'A launched site', 'after three gates', 'var(--plan)')
+    line(svg, 'M262 102 L328 102', 'flow-live', true); line(svg, 'M572 102 L638 102', 'flow-live', true); line(svg, 'M862 102 L938 102', 'flow-human', true)
+    line(svg, 'M262 282 L328 282', 'flow-plan', true); line(svg, 'M572 282 L638 282', 'flow-plan', true); line(svg, 'M862 282 L938 282', 'flow-plan', true)
+    line(svg, 'M262 462 L328 462', 'flow-plan', true); line(svg, 'M572 462 L638 462', 'flow-plan', true); line(svg, 'M862 462 L938 462', 'flow-plan', true)
+    label(svg, 750, 330, 'approve · edit · reject', 'var(--human)', 11, 'middle')
+    const g = room(svg, 'bridge', 940, 520, 220, 56); g.querySelector('text:nth-of-type(2)').textContent = 'WHERE I DECIDE'
+  } else {
+    svg.setAttribute('viewBox', '0 0 400 1100')
+    label(svg, 20, 24, 'THE SYSTEMS', 'rgba(194,211,200,.5)')
+    room(svg, 'medbay', 20, 40, 360, 120); room(svg, 'recon', 20, 175, 175, 120); room(svg, 'forge', 205, 175, 175, 120); room(svg, 'reactor', 20, 310, 360, 70)
+    line(svg, 'M100 160 L100 418', 'flow-live', true); line(svg, 'M108 295 L108 418', 'flow-plan'); line(svg, 'M292 380 L292 418', 'flow-plan', true)
+    label(svg, 20, 412, 'THE ONLY WAY OUT', 'rgba(194,211,200,.5)')
+    room(svg, 'airlock', 20, 420, 360, 140)
+    line(svg, 'M200 560 L200 618', 'flow-human', true)
+    label(svg, 20, 612, 'WHAT REACHES PEOPLE', 'rgba(194,211,200,.5)')
+    const out = (y, t1, t2, c) => { el('rect', { x:20, y, width:360, height:60, rx:6, fill:'none', stroke:c, 'stroke-opacity':.5 }, svg); label(svg, 32, y + 24, t1, 'var(--ink)', 12); label(svg, 32, y + 42, t2, 'var(--muted)', 9) }
+    out(620, 'Monthly client report', 'I send it myself', 'var(--human)'); out(690, 'Proposal', 'I send it on the platform', 'var(--plan)'); out(760, 'A launched site', 'after three gates', 'var(--plan)')
+    room(svg, 'bridge', 20, 850, 360, 70)
+  }
+  const note = document.createElement('p'); note.className = 'note'
+  note.textContent = 'B · Systems map: no hull, just how work flows. Rows are jobs (monitoring, sales, building); every row passes through the Airlock. Lit lines are running today.'
+  stage.append(note)
+}
+
+// ---------- C: a 3D ship ----------
+let stopThree = null
+async function variantC(stage) {
+  const box = document.createElement('div'); box.id = 'three'; stage.append(box)
+  const hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = 'drag to turn · scroll to zoom · click a module or its label'; box.append(hint)
+  const note = document.createElement('p'); note.className = 'note'
+  note.textContent = 'C · 3D ship: a vessel you orbit. Solid modules run; wireframe modules are planned. Labels are buttons, so the keyboard reaches every module. Needs WebGL and a ~600 KB library.'
+  stage.append(note)
+  let THREE, OrbitControls
+  try { THREE = await import('three'); ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js')) }
+  catch { box.textContent = 'Could not load three.js (offline?). This variant needs the network.'; return }
+  const test = document.createElement('canvas'); if (!(test.getContext('webgl2') || test.getContext('webgl'))) { box.textContent = 'No WebGL here: this is what a visitor without WebGL would get unless we build a fallback.'; return }
+  const W = () => box.clientWidth, H = () => box.clientHeight
+  const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(W(), H()); box.prepend(renderer.domElement)
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, W() / H(), .1, 200); camera.position.set(9, 6, 13)
+  const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches; controls.autoRotate = !still; controls.autoRotateSpeed = .5
+  scene.add(new THREE.AmbientLight(0xffffff, .5)); const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(5, 10, 7); scene.add(sun)
+  // stars
+  const sg = new THREE.BufferGeometry(), pts = []; for (let i = 0; i < 900; i++) pts.push((Math.random() - .5) * 120, (Math.random() - .5) * 120, (Math.random() - .5) * 120)
+  sg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color:0x9fb3a8, size:.12 })))
+  // hull
+  const hullGeo = new THREE.CapsuleGeometry(1.6, 9, 8, 24); hullGeo.rotateZ(Math.PI / 2)
+  scene.add(new THREE.Mesh(hullGeo, new THREE.MeshStandardMaterial({ color:0x1a2420, metalness:.6, roughness:.5, transparent:true, opacity:.35 })))
+  scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(hullGeo, 25), new THREE.LineBasicMaterial({ color:0x55665e })))
+  const C = { live:0xa6e3bd, plan:0x8fb6e8, human:0xe9bd71, lock:0x93a097 }
+  const pickable = [], labels = []
+  function module(id, geo, pos) {
+    const p = PARTS[id], color = C[p.state]
+    let obj
+    if (p.state === 'plan') { obj = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineDashedMaterial({ color, dashSize:.18, gapSize:.12 })); obj.computeLineDistances() }
+    else obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, emissive:color, emissiveIntensity: p.state === 'lock' ? .05 : .35, metalness:.3, roughness:.4 }))
+    obj.position.set(...pos); obj.userData.id = id; scene.add(obj); pickable.push(obj)
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'label3d ' + p.state; b.textContent = p.name; b.onclick = () => openPart(id); box.append(b)
+    labels.push({ b, pos:new THREE.Vector3(pos[0], pos[1] + 1.5, pos[2]) })
+    return obj
+  }
+  module('bridge', new THREE.ConeGeometry(1.2, 2.2, 24).rotateZ(-Math.PI / 2), [6.6, 0, 0])
+  module('medbay', new THREE.BoxGeometry(2.2, 1.3, 1.6), [3, 1.4, 0])
+  module('log', new THREE.BoxGeometry(1.2, .5, 1), [3, -1.6, 0])
+  const air = module('airlock', new THREE.TorusGeometry(1.75, .28, 16, 48).rotateY(Math.PI / 2), [0, 0, 0])
+  module('recon', new THREE.CylinderGeometry(1.1, .2, .6, 24), [-2.6, 2.1, 0])
+  module('forge', new THREE.BoxGeometry(2.4, 1.4, 2), [-3, -1.4, 0])
+  module('reactor', new THREE.TorusGeometry(1.1, .35, 12, 32).rotateY(Math.PI / 2), [-6.4, 0, 0])
+  // data stream: Med Bay to the Airlock
+  const dots = []; for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(.07), new THREE.MeshBasicMaterial({ color:C.live })); scene.add(m); dots.push(m) }
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null
+  renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY] })
+  renderer.domElement.addEventListener('pointerup', (e) => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return
+    const r = renderer.domElement.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
+    ray.setFromCamera(ptr, camera); const hit = ray.intersectObjects(pickable)[0]; if (hit) openPart(hit.object.userData.id)
+  })
+  const onResize = () => { camera.aspect = W() / H(); camera.updateProjectionMatrix(); renderer.setSize(W(), H()) }; addEventListener('resize', onResize)
+  let raf = 0, t = 0; const v = new THREE.Vector3()
+  const frame = () => {
+    t += .016; controls.update()
+    if (!still) { air.rotation.x += .004; dots.forEach((d, i) => { const k = ((t * .35 + i / 6) % 1); d.position.set(3 - 3 * k, 1.4 - 1.4 * k, .9) }) }
+    else dots.forEach((d, i) => d.position.set(3 - i / 2, 1.4 - .7 * i / 3, .9))
+    renderer.render(scene, camera)
+    for (const l of labels) { v.copy(l.pos).project(camera); l.b.style.left = ((v.x + 1) / 2 * W()) + 'px'; l.b.style.top = ((1 - v.y) / 2 * H()) + 'px'; l.b.style.display = v.z < 1 ? '' : 'none' }
+    raf = requestAnimationFrame(frame)
+  }
+  frame()
+  stopThree = () => { cancelAnimationFrame(raf); removeEventListener('resize', onResize); renderer.dispose(); controls.dispose() }
+}
+
+// ---------- the switcher ----------
+const VARIANTS = [['A', 'Deck plan', variantA], ['B', 'Systems map', variantB], ['C', '3D ship', variantC]]
+const stage = document.getElementById('stage')
+let current = Math.max(0, VARIANTS.findIndex(([k]) => k === new URLSearchParams(location.search).get('variant')))
+function render() {
+  stopThree?.(); stopThree = null; closePanel(); stage.innerHTML = ''
+  const [k, name, fn] = VARIANTS[current]
+  document.getElementById('vlabel').textContent = `${k} · ${name}  (${current + 1}/3)`
+  try { history.replaceState(null, '', '?variant=' + k) } catch {} // (some previews forbid it)
+  fn(stage)
+}
+const go = (d) => { current = (current + d + VARIANTS.length) % VARIANTS.length; render() }
+document.getElementById('prev').onclick = () => go(-1); document.getElementById('next').onclick = () => go(1)
+addEventListener('keydown', (e) => { if (e.target.closest?.('input,textarea,[contenteditable]')) return; if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1) })
+let wasNarrow = narrow(); addEventListener('resize', () => { if (narrow() !== wasNarrow) { wasNarrow = narrow(); if (VARIANTS[current][0] !== 'C') render() } })
+render()
+</script>
+</body>
+</html>
