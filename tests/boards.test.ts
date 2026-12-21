@@ -1,7 +1,7 @@
 // The board rules (ADR-0021), and that lib/boards.ts and migration 008 list the same stages.
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { BOARDS, canMove, STAGE_LABELS, type BoardId } from '../lib/boards.ts'
+import { BOARDS, canMove, isWaiting, STAGE_LABELS, type BoardId } from '../lib/boards.ts'
 
 describe('move rules', () => {
   test('Forge never skips a gate: forward one step at a time', () => {
@@ -15,12 +15,22 @@ describe('move rules', () => {
     expect(canMove('forge', 'gate_design', 'brief')).toBe(true)
   })
 
-  test('the Airlock is left only by approving, rejecting or sending back to new', () => {
-    expect(canMove('work', 'airlock', 'done')).toBe(false)
-    expect(canMove('work', 'airlock', 'approved')).toBe(true)
-    expect(canMove('work', 'airlock', 'rejected')).toBe(true)
-    expect(canMove('work', 'new', 'done')).toBe(false)
+  test('a waiting card is approved or rejected only by an Airlock decision, never a board move', () => {
+    for (const from of ['new', 'airlock']) for (const to of ['approved', 'rejected', 'done']) expect(canMove('work', from, to)).toBe(false)
+    expect(canMove('work', 'new', 'airlock')).toBe(true)
+    expect(canMove('work', 'airlock', 'new')).toBe(true)
+    expect(isWaiting('work', 'new')).toBe(true)
+    expect(isWaiting('work', 'airlock')).toBe(true)
+    expect(isWaiting('work', 'approved')).toBe(false)
+    expect(isWaiting('forge', 'brief')).toBe(false)
+  })
+
+  test('a decided card never goes back to waiting, and a rejection is final', () => {
     expect(canMove('work', 'approved', 'done')).toBe(true)
+    expect(canMove('work', 'done', 'approved')).toBe(true)
+    for (const to of ['new', 'airlock']) for (const from of ['approved', 'done', 'rejected']) expect(canMove('work', from, to)).toBe(false)
+    expect(canMove('work', 'approved', 'rejected')).toBe(false)
+    expect(canMove('work', 'rejected', 'approved')).toBe(false)
   })
 
   test('unknown stages and staying put are refused', () => {
