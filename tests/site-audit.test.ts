@@ -75,6 +75,9 @@ describe('links', () => {
     const links = ['https://s.example/ok', 'https://s.example/missing', 'https://s.example/dead', 'https://s.example/no-head']
     expect(await brokenLinks(links, fetch)).toEqual(['https://s.example/missing', 'https://s.example/dead'])
   })
+  test('999, the answer LinkedIn gives any bot, is not called broken', async () => {
+    expect(await brokenLinks(['https://www.linkedin.com/in/someone/'], async () => ({ status: 999 }))).toEqual([])
+  })
 })
 
 test('SSL days left', () => {
