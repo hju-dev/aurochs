@@ -37,23 +37,51 @@ export function parsePageSpeed(json: unknown): Scores {
 
 class PageSpeedError extends Error {
   status: number
-  constructor(status: number) {
-    super(`PageSpeed returned ${status}`)
+  code: string
+  constructor(status: number, code: string) {
+    super(`PageSpeed returned ${status} (${code})`)
     this.status = status
+    this.code = code
   }
+}
+
+// Google puts Lighthouse's own code in the message, such as "Lighthouse returned error: PAGE_HUNG. ...".
+// Only the code is kept: the rest of the message can hold the site's address.
+async function errorCode(res: Response): Promise<string> {
+  const body = (await res.json().catch(() => null)) as { error?: { message?: unknown } } | null
+  return /Lighthouse returned error: ([A-Z_]{1,40})/.exec(String(body?.error?.message))?.[1] ?? `HTTP_${res.status}`
+}
+
+const isTimeout = (err: unknown) => err instanceof Error && err.name === 'TimeoutError'
+
+// Why a site got no score, as a short code for the private record (site_checks.raw_report).
+export function pageSpeedFailure(err: unknown): string {
+  if (err instanceof PageSpeedError) return err.code
+  return isTimeout(err) ? 'TIMEOUT' : 'NO_SCORE'
 }
 
 // Mobile scores, up to 60 seconds per call (ADR-0015). Rate limits (429) and server errors are retried;
 // other errors (a bad key, a bad URL) are not. The key goes in a header, never the URL, so it can't be logged.
+// A page that froze (PAGE_HUNG) isn't retried and a timeout is retried once: a frozen page answers either way,
+// and four 60-second tries used up the other sites' time (one client site, Dec 2026).
 export async function pageSpeed(url: string, key: string, sleep?: (ms: number) => Promise<void>): Promise<Scores> {
   const endpoint = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?strategy=mobile&category=performance&category=accessibility&category=seo&url=${encodeURIComponent(url)}`
+  let timeouts = 0
   return withRetry(
     async () => {
       const res = await fetchWithTimeout(endpoint, { headers: { 'x-goog-api-key': key } }, SLOW_API_TIMEOUT_MS.pagespeed)
-      if (!res.ok) throw new PageSpeedError(res.status)
+      if (!res.ok) throw new PageSpeedError(res.status, await errorCode(res))
       return parsePageSpeed(await res.json())
     },
-    { baseDelayMs: 5_000, ...(sleep ? { sleep } : {}), shouldRetry: (err) => !(err instanceof PageSpeedError) || err.status === 429 || err.status >= 500 },
+    {
+      baseDelayMs: 5_000,
+      ...(sleep ? { sleep } : {}),
+      shouldRetry: (err) => {
+        if (isTimeout(err)) return ++timeouts < 2
+        if (!(err instanceof PageSpeedError)) return true
+        return err.code !== 'PAGE_HUNG' && (err.status === 429 || err.status >= 500)
+      },
+    },
   )
 }
 

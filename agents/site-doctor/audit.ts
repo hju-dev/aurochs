@@ -39,12 +39,12 @@ const run = runAudit({
     await agentDb.transaction([
       runInsert(record),
       agentDb`
-        insert into lab.site_checks (site_id, checked_at, is_up, perf_score, a11y_score, seo_score, ssl_days_left, broken_links)
+        insert into lab.site_checks (site_id, checked_at, is_up, perf_score, a11y_score, seo_score, ssl_days_left, broken_links, raw_report)
         select site_id, checked_at, is_up, perf_score, a11y_score, seo_score, ssl_days_left,
-               array(select jsonb_array_elements_text(broken_links))
+               array(select jsonb_array_elements_text(broken_links)), raw_report
         from jsonb_to_recordset(${JSON.stringify(rows)}::jsonb)
           as c(site_id text, checked_at timestamptz, is_up boolean, perf_score smallint, a11y_score smallint,
-               seo_score smallint, ssl_days_left integer, broken_links jsonb)
+               seo_score smallint, ssl_days_left integer, broken_links jsonb, raw_report jsonb)
         on conflict do nothing`,
       agentDb`
         insert into lab.events (id, agent_id, run_id, kind, public_text)

@@ -1,6 +1,6 @@
 // Med Bay's daily audit and its finding rules, with fakes (Phase 2 done checks).
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { LINK_CAP, brokenLinks, daysUntil, extractLinks, pageSpeed, parsePageSpeed } from '../agents/site-doctor/audit-checks.ts'
+import { LINK_CAP, brokenLinks, daysUntil, extractLinks, pageSpeed, pageSpeedFailure, parsePageSpeed } from '../agents/site-doctor/audit-checks.ts'
 import { AUDIT_DEADLINE_MS, type AuditDeps, type AuditSite, runAudit } from '../agents/site-doctor/audit-run.ts'
 import { downTwice, scoreDrop } from '../agents/site-doctor/findings.ts'
 
@@ -26,6 +26,27 @@ describe('PageSpeed', () => {
     const [url, init] = fetch.mock.calls[0]!
     expect(String(url)).not.toContain('secret-key')
     expect(init.headers['x-goog-api-key']).toBe('secret-key')
+  })
+  const hung = () =>
+    Response.json({ error: { message: 'Lighthouse returned error: PAGE_HUNG. Unable to load https://a.example/' } }, { status: 500 })
+  const failure = async (fetch: ReturnType<typeof vi.fn>) => {
+    vi.stubGlobal('fetch', fetch)
+    return pageSpeedFailure(await pageSpeed('https://a.example/', 'k', noWait).catch((err: unknown) => err))
+  }
+  test('a page that froze is not retried, and only the code is kept', async () => {
+    const fetch = vi.fn(async () => hung())
+    expect(await failure(fetch)).toBe('PAGE_HUNG')
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+  test('a timeout is retried once, not three times', async () => {
+    const fetch = vi.fn().mockRejectedValue(new DOMException('timed out', 'TimeoutError'))
+    expect(await failure(fetch)).toBe('TIMEOUT')
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+  test('another server error still gets 3 retries', async () => {
+    const fetch = vi.fn(async () => new Response('', { status: 503 }))
+    expect(await failure(fetch)).toBe('HTTP_503')
+    expect(fetch).toHaveBeenCalledTimes(4)
   })
   test('a bad request (400) is not retried', async () => {
     const fetch = vi.fn().mockResolvedValue(new Response('', { status: 400 }))
@@ -102,20 +123,20 @@ describe('an audit run', () => {
     await runAudit(deps)
     const [run, rows] = saved[0]!
     expect(run.public_summary).toBe('Audited 2 sites')
-    expect(rows[0]).toMatchObject({ is_up: true, perf_score: 80, ssl_days_left: 39, broken_links: ['https://seeded-private-bakery.example/menu'] })
+    expect(rows[0]).toMatchObject({ is_up: true, perf_score: 80, ssl_days_left: 39, broken_links: ['https://seeded-private-bakery.example/menu'], raw_report: null })
   })
 
   test('a site that is down gets no link check, and a PageSpeed failure is counted, not fatal', async () => {
     const links = vi.fn(async () => [])
     const { deps, saved } = fakeAudit({
       fetchHome: async () => ({ ok: false, html: '' }),
-      pageSpeed: async () => Promise.reject(new Error('PageSpeed returned 500')),
+      pageSpeed: async () => Promise.reject(new DOMException('timed out', 'TimeoutError')),
       brokenLinks: links,
     })
     await runAudit(deps)
     const [run, rows] = saved[0]!
     expect(links).not.toHaveBeenCalled()
-    expect(rows[0]).toMatchObject({ is_up: false, perf_score: null })
+    expect(rows[0]).toMatchObject({ is_up: false, perf_score: null, raw_report: { pagespeed_error: 'TIMEOUT' } })
     expect(run.metrics.pagespeed_failed).toBe(2)
   })
 
