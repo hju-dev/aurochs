@@ -3,6 +3,7 @@
 // Dependencies are passed in, so tests run it with fakes (tests/site-audit.test.ts). Logs print counts only (S3).
 import { identifyingWords, safePublicText } from '../../lib/public-text.ts'
 import { type PublicState, buildSnapshot } from '../../lib/snapshot.ts'
+import { type Recovery, recovery } from '../../lib/score-drop.ts'
 import { type Scores, brokenLinks as checkLinks, daysUntil, extractLinks, pageSpeedFailure } from './audit-checks.ts'
 import { type Finding, scoreDrop } from './findings.ts'
 import type { RunRecord } from './run.ts'
@@ -30,13 +31,14 @@ export type AuditDeps = {
   runId: string
   now: () => Date
   loadSites: () => Promise<AuditSite[]>
-  // Earlier daily performance scores per site, oldest first (up to 5 days).
+  // Earlier daily performance scores per site, one per day before today, oldest first (up to 5 days).
   loadPerfHistory: () => Promise<Record<string, number[]>>
   fetchHome: (url: string) => Promise<{ ok: boolean; html: string }>
   certificateValidTo: (host: string) => Promise<string>
   pageSpeed: (url: string) => Promise<Scores>
   brokenLinks?: (links: string[]) => Promise<string[]>
-  save: (run: RunRecord, rows: AuditRow[], findings: Finding[]) => Promise<void>
+  // Resolves to the number of score findings that expired.
+  save: (run: RunRecord, rows: AuditRow[], findings: Finding[], recoveries: Recovery[]) => Promise<number | void>
   loadPublicState: () => Promise<PublicState>
   publishSnapshot: (json: string) => Promise<void>
   log: (line: string) => void
@@ -56,6 +58,7 @@ export async function runAudit(deps: AuditDeps) {
   const history = await deps.loadPerfHistory()
   const rows: AuditRow[] = []
   const findings: Finding[] = []
+  const recoveries: Recovery[] = [] // only sites that got a score in this run: a failed test is not a recovery
   let skipped = 0
   let pageSpeedFailed = 0
 
@@ -89,13 +92,16 @@ export async function runAudit(deps: AuditDeps) {
       raw_report: pageSpeedError ? { pagespeed_error: pageSpeedError } : null,
     })
     if (scores) {
-      const drop = scoreDrop(site.id, [...(history[site.id] ?? []), scores.perf_score], site.perf_range)
+      const daily = [...(history[site.id] ?? []), scores.perf_score]
+      const drop = scoreDrop(site.id, daily, site.perf_range)
       if (drop) findings.push(drop)
+      const back = recovery(site.id, daily, site.perf_range)
+      if (back) recoveries.push(back)
     }
   }
 
   const audited = rows.length
-  await deps.save(
+  const expired = (await deps.save(
     {
       id: deps.runId,
       started_at: startedAt.toISOString(),
@@ -108,8 +114,9 @@ export async function runAudit(deps: AuditDeps) {
     },
     rows,
     findings,
-  )
+    recoveries,
+  )) ?? 0
   await deps.publishSnapshot(JSON.stringify(buildSnapshot(await deps.loadPublicState(), deps.now())))
-  deps.log(`Run ${deps.runId}: ${audited} sites audited, ${skipped} skipped, ${pageSpeedFailed} PageSpeed failures, ${findings.length} findings`)
+  deps.log(`Run ${deps.runId}: ${audited} sites audited, ${skipped} skipped, ${pageSpeedFailed} PageSpeed failures, ${findings.length} findings, ${expired} expired`)
   return { audited, skipped, findings: findings.length }
 }

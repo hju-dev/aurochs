@@ -64,3 +64,43 @@ describe.skipIf(!url)('Airlock decisions (migration 011)', () => {
     expect(as(role, decide(`('d1', 'c1', 'finding', 'approved', null, null, ${T}, ${T}, 0)`)).err).toMatch(/permission denied/)
   })
 })
+
+// The same throwaway database: what Med Bay's one function can and cannot do (migration 012).
+function expiry(role: 'lab_agent' | 'lab_public' | 'lab_admin', recent: number, extra = '') {
+  const script = `begin;
+insert into lab.sites (id, name, url) values ('test-site', 'Test Site', 'https://test.example/');
+insert into lab.runs (id, agent_id, status, started_at) values ('r1', 'site-doctor', 'succeeded', now());
+insert into lab.events (id, agent_id, run_id, kind, private_payload) values
+  ('drop', 'site-doctor', 'r1', 'finding', '{"rule":"score_drop","detail":{"before":90,"recent":70,"drop":20}}'),
+  ('down', 'site-doctor', 'r1', 'finding', '{"rule":"down_twice","detail":{}}'),
+  ('decided', 'site-doctor', 'r1', 'finding', '{"rule":"score_drop","detail":{"before":90,"recent":70,"drop":20}}');
+insert into lab.board_cards (id, board, stage, title, site_id, source) values
+  ('drop', 'work', 'new', 'PageSpeed down', 'test-site', 'med-bay'),
+  ('down', 'work', 'new', 'Down twice', 'test-site', 'med-bay'),
+  ('decided', 'work', 'rejected', 'Already decided', 'test-site', 'med-bay');
+${extra}
+set local role ${role};
+select lab.expire_score_findings('test-site', ${recent}, 5);
+reset role;
+select id || '=' || stage from lab.board_cards where site_id = 'test-site' order by id;
+select card_id || ':' || outcome from lab.airlock_decisions;
+rollback;`
+  const r = spawnSync('psql', [url!, '-X', '-q', '-t', '-A', '-v', 'ON_ERROR_STOP=1'], { input: script, encoding: 'utf8' })
+  return { ok: r.status === 0, lines: r.stdout.split(/\r?\n/).filter(Boolean), err: r.stderr }
+}
+
+describe.skipIf(!url)('expiring score findings (migration 012)', () => {
+  test('a recovered score closes only the waiting score-drop card, and says why', () => {
+    const r = expiry('lab_agent', 86)
+    expect(r.ok, r.err).toBe(true)
+    expect(r.lines).toEqual(['1', 'decided=rejected', 'down=new', 'drop=done', 'drop:expired'])
+  })
+
+  test('a score still below the margin changes nothing', () => {
+    expect(expiry('lab_agent', 84).lines).toEqual(['0', 'decided=rejected', 'down=new', 'drop=new'])
+  })
+
+  test.each(['lab_public', 'lab_admin'] as const)('%s cannot run it', (role) => {
+    expect(expiry(role, 86).err).toMatch(/permission denied/)
+  })
+})

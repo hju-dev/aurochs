@@ -17,13 +17,21 @@ const run = runAudit({
   loadSites: async () =>
     (await agentDb`select id, name, url, has_database, check_url, perf_range from lab.sites where active order by id`) as AuditSite[],
   loadPerfHistory: async () => {
-    // Each site's last 5 daily performance scores, oldest first. Only audit rows have a score.
+    // One score a day (the day's latest, Bangkok time) for each site's last 5 days before today, oldest first.
+    // Only audit rows have a score, and a manual run must not count as another day.
     const rows = (await agentDb`
-      select site_id, array_agg(perf_score order by checked_at) as scores
+      select site_id, array_agg(perf_score order by day) as scores
       from (
-        select site_id, perf_score, checked_at,
-               row_number() over (partition by site_id order by checked_at desc) as n
-        from lab.site_checks where perf_score is not null
+        select site_id, day, perf_score, row_number() over (partition by site_id order by day desc) as n
+        from (
+          select distinct on (site_id, day) site_id, day, perf_score
+          from (
+            select site_id, perf_score, checked_at, (checked_at at time zone 'Asia/Bangkok')::date as day
+            from lab.site_checks where perf_score is not null
+          ) scored
+          where day < (now() at time zone 'Asia/Bangkok')::date
+          order by site_id, day, checked_at desc
+        ) daily
       ) recent
       where n <= 5
       group by site_id`) as { site_id: string; scores: number[] }[]
@@ -35,8 +43,8 @@ const run = runAudit({
   },
   certificateValidTo,
   pageSpeed: (url) => pageSpeed(url, config.PAGESPEED_API_KEY),
-  save: async (record, rows, findings) => {
-    await agentDb.transaction([
+  save: async (record, rows, findings, recoveries) => {
+    const results = (await agentDb.transaction([
       runInsert(record),
       agentDb`
         insert into lab.site_checks (site_id, checked_at, is_up, perf_score, a11y_score, seo_score, ssl_days_left, broken_links, raw_report)
@@ -50,8 +58,10 @@ const run = runAudit({
         insert into lab.events (id, agent_id, run_id, kind, public_text)
         values (${`${record.id}:1`}, 'site-doctor', ${record.id}, 'audit', ${record.public_summary})
         on conflict do nothing`,
+      ...recoveries.map((r) => agentDb`select lab.expire_score_findings(${r.site_id}, ${r.recent}, ${r.margin}) as expired`),
       ...findingInserts(record.id, findings),
-    ])
+    ])) as { expired?: number }[][]
+    return results.reduce((total, rows) => total + (rows[0]?.expired ?? 0), 0)
   },
   loadPublicState,
   publishSnapshot,

@@ -98,4 +98,5 @@ Every doc here follows one rule: **replace judgment with evidence, and assumptio
 | [0023](adr/0023-aurochs-page-in-next-js.md) | /aurochs is React components inside the Next.js site; no Vite build | Accepted |
 | [0024](adr/0024-palettes-moved-out-of-the-repo.md) | The color palettes live in Henry's private design notes, not in this repo | Accepted |
 | [0025](adr/0025-stale-and-alert-after-24-hours.md) | The /aurochs stale badge and the heartbeat alert fire after 24 hours, not 12 (supersedes part of ADR-0017) | Accepted |
+| [0027](adr/0027-score-findings-expire.md) | A score finding expires when the score recovers, through one narrow database function | Accepted |
 | [0026](adr/0026-control-remembers-problems.md) | Control stores problems and their history; only the source can say one is fixed | Accepted |
