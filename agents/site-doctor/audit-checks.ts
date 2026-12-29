@@ -106,18 +106,19 @@ export function extractLinks(html: string, pageUrl: string): string[] {
 type LinkFetch = (url: string, method: 'HEAD' | 'GET') => Promise<{ status: number }>
 const defaultLinkFetch: LinkFetch = (url, method) => fetchWithTimeout(url, { method, redirect: 'follow' })
 
-// A link is broken when it answers 400 or above, or not at all. LinkedIn answers any automated check
-// with 999, whether or not the page exists, so that says nothing about the link.
-// Some servers refuse HEAD, so those get a GET.
+// A link is broken only when the page is gone (404 or 410) or its host doesn't exist. Sites that block bots
+// answer GitHub's servers with 403, 429, 999 or a timeout while working for people, so none of those count.
+// The price: a link that stays on a server error goes unflagged.
+// Some servers refuse or mishandle HEAD, so any error answer is checked again with GET.
 // Five at a time, so a page full of links doesn't flood anyone.
 export async function brokenLinks(links: string[], fetch: LinkFetch = defaultLinkFetch): Promise<string[]> {
   const isBroken = async (url: string) => {
     try {
       let { status } = await fetch(url, 'HEAD')
-      if (status === 405 || status === 501) ({ status } = await fetch(url, 'GET'))
-      return status >= 400 && status !== 999
-    } catch {
-      return true
+      if (status >= 400) ({ status } = await fetch(url, 'GET'))
+      return status === 404 || status === 410
+    } catch (err) {
+      return (err as { cause?: { code?: string } }).cause?.code === 'ENOTFOUND'
     }
   }
   const broken: string[] = []

@@ -65,18 +65,23 @@ describe('links', () => {
     const html = Array.from({ length: 80 }, (_, i) => `<a href="/p${i}">`).join('')
     expect(extractLinks(html, 'https://site.example/')).toHaveLength(LINK_CAP)
   })
-  test('404s and dead links are broken; a server that refuses HEAD gets a GET', async () => {
+  test('gone pages and unknown hosts are broken; a server that refuses HEAD gets a GET', async () => {
     const fetch = vi.fn(async (url: string, method: 'HEAD' | 'GET') => {
       if (url.endsWith('/missing')) return { status: 404 }
-      if (url.endsWith('/dead')) throw new Error('ECONNREFUSED')
-      if (url.endsWith('/no-head')) return { status: method === 'HEAD' ? 405 : 200 }
+      if (url.endsWith('/removed')) return { status: 410 }
+      if (url.endsWith('/no-host')) throw new TypeError('fetch failed', { cause: { code: 'ENOTFOUND' } })
+      if (url.endsWith('/no-head')) return { status: method === 'HEAD' ? 404 : 200 }
       return { status: 200 }
     })
-    const links = ['https://s.example/ok', 'https://s.example/missing', 'https://s.example/dead', 'https://s.example/no-head']
-    expect(await brokenLinks(links, fetch)).toEqual(['https://s.example/missing', 'https://s.example/dead'])
+    const links = ['ok', 'missing', 'removed', 'no-host', 'no-head'].map((p) => `https://s.example/${p}`)
+    expect(await brokenLinks(links, fetch)).toEqual(links.slice(1, 4))
   })
-  test('999, the answer LinkedIn gives any bot, is not called broken', async () => {
-    expect(await brokenLinks(['https://www.linkedin.com/in/someone/'], async () => ({ status: 999 }))).toEqual([])
+  test('a site that blocks bots or is slow is not called broken', async () => {
+    for (const status of [401, 403, 429, 500, 503, 999]) {
+      expect(await brokenLinks(['https://s.example/'], async () => ({ status }))).toEqual([])
+    }
+    const timeout = async () => Promise.reject(new DOMException('timed out', 'TimeoutError'))
+    expect(await brokenLinks(['https://s.example/'], timeout)).toEqual([])
   })
 })
 
