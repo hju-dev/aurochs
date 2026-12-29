@@ -3,7 +3,7 @@
 // Dependencies are passed in, so tests run it with fakes (tests/site-audit.test.ts). Logs print counts only (S3).
 import { identifyingWords, safePublicText } from '../../lib/public-text.ts'
 import { type PublicState, buildSnapshot } from '../../lib/snapshot.ts'
-import { type Scores, brokenLinks as checkLinks, daysUntil, extractLinks } from './audit-checks.ts'
+import { type Scores, brokenLinks as checkLinks, daysUntil, extractLinks, pageSpeedFailure } from './audit-checks.ts'
 import { type Finding, scoreDrop } from './findings.ts'
 import type { RunRecord } from './run.ts'
 import type { Site } from './uptime.ts'
@@ -23,6 +23,7 @@ export type AuditRow = {
   seo_score: number | null
   ssl_days_left: number | null
   broken_links: string[]
+  raw_report: { pagespeed_error: string } | null // private: why there is no score
 }
 
 export type AuditDeps = {
@@ -66,8 +67,14 @@ export async function runAudit(deps: AuditDeps) {
     const checkedAt = deps.now()
     const home = (await orNull(() => deps.fetchHome(site.url))) ?? { ok: false, html: '' }
     const validTo = await orNull(() => deps.certificateValidTo(new URL(site.url).hostname))
-    const scores = await orNull(() => deps.pageSpeed(site.url))
-    if (!scores) pageSpeedFailed++
+    let scores: Scores | null = null
+    let pageSpeedError: string | null = null
+    try {
+      scores = await deps.pageSpeed(site.url)
+    } catch (err) {
+      pageSpeedError = pageSpeedFailure(err)
+      pageSpeedFailed++
+    }
     const broken = home.ok ? ((await orNull(() => (deps.brokenLinks ?? checkLinks)(extractLinks(home.html, site.url)))) ?? []) : []
 
     rows.push({
@@ -79,6 +86,7 @@ export async function runAudit(deps: AuditDeps) {
       seo_score: scores?.seo_score ?? null,
       ssl_days_left: validTo ? daysUntil(validTo, checkedAt) : null,
       broken_links: broken,
+      raw_report: pageSpeedError ? { pagespeed_error: pageSpeedError } : null,
     })
     if (scores) {
       const drop = scoreDrop(site.id, [...(history[site.id] ?? []), scores.perf_score], site.perf_range)
