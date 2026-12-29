@@ -175,6 +175,21 @@ describe('an audit run', () => {
     await runAudit(deps)
     expect(lines.join('\n')).not.toMatch(/seeded-private-bakery|second/)
     expect(saved[0]![0].public_summary).not.toMatch(/seeded-private-bakery|second/)
-    expect(lines).toEqual(['Run gh-9-1: 2 sites audited, 0 skipped, 0 PageSpeed failures, 0 findings'])
+    expect(lines).toEqual(['Run gh-9-1: 2 sites audited, 0 skipped, 0 PageSpeed failures, 0 findings, 0 expired'])
+  })
+})
+
+describe('expiry input (ADR-0027)', () => {
+  test('a recovery is offered only for a site that got a score in this run', async () => {
+    let calls = 0
+    const { deps, saved } = fakeAudit({
+      loadPerfHistory: async () => ({ 'seeded-private-bakery': [90, 90], second: [90, 90] }),
+      pageSpeed: async () => {
+        if (calls++ === 1) throw new Error('no score')
+        return { perf_score: 80, a11y_score: 90, seo_score: 85 }
+      },
+    })
+    await runAudit(deps)
+    expect(saved[0]![3]).toEqual([{ site_id: 'seeded-private-bakery', recent: 90, margin: 5 }])
   })
 })

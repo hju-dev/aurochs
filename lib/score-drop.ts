@@ -26,3 +26,13 @@ export function sustainedDrop(dailyScores: number[], threshold = DROP_THRESHOLD)
   const drop = median(before) - median(recent)
   return { before: median(before), recent: median(recent), drop, flagged: drop >= threshold }
 }
+
+export type Recovery = { site_id: string; recent: number; margin: number }
+
+// Has a dropped score come back? Today's score and the two days before give the current median; a finding expires
+// when that is within half the site's threshold of the score before its drop. Compared with the stored "before",
+// not the last three days: a score that stays low stops "dropping" but has not recovered.
+export function recovery(siteId: string, dailyScores: number[], measuredRange: number | null): Recovery | null {
+  if (dailyScores.length < WINDOW_DAYS) return null
+  return { site_id: siteId, recent: median(dailyScores.slice(-WINDOW_DAYS)), margin: dropThreshold(measuredRange ?? undefined) / 2 }
+}

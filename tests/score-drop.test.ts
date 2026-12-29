@@ -1,6 +1,6 @@
 // S7: the sustained-drop rule on sample data.
 import { describe, expect, test } from 'vitest'
-import { dropThreshold, median, sustainedDrop } from '../lib/score-drop.ts'
+import { recovery, dropThreshold, median, sustainedDrop } from '../lib/score-drop.ts'
 
 describe('median', () => {
   test('odd and even lengths', () => {
@@ -52,5 +52,25 @@ describe('dropThreshold (S7, ADR-0015)', () => {
     expect(sustainedDrop(twelve)?.flagged).toBe(true) // the plain 10-point rule would flag it
     expect(sustainedDrop(twelve, dropThreshold(14))?.flagged).toBe(false)
     expect(sustainedDrop([49, 50, 47, 34, 33, 35], dropThreshold(14))?.flagged).toBe(true)
+  })
+})
+
+describe('recovery (ADR-0027)', () => {
+  const margin = (daily: number[]) => recovery('a', daily, null)!
+  const recovered = (daily: number[], before: number) => before - margin(daily).recent <= margin(daily).margin
+
+  test('a score that stays low never recovers, however long it stays', () => {
+    expect(recovered([90, 90, 90, ...Array(10).fill(70)], 90)).toBe(false)
+  })
+
+  test('it recovers when the three-day median is back within half the threshold', () => {
+    expect(recovered([70, 86, 87], 90)).toBe(true)
+    expect(recovered([70, 70, 90], 90)).toBe(false) // one good day is not enough
+    expect(margin([1, 2, 3]).margin).toBe(5)
+    expect(recovery('a', [1, 2, 3], 14)!.margin).toBe(7)
+  })
+
+  test('two days of scores are too few to say', () => {
+    expect(recovery('a', [90, 90], null)).toBeNull()
   })
 })

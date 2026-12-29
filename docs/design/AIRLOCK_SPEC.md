@@ -65,14 +65,14 @@ New table **`lab.airlock_decisions`**:
 | `id` | Primary key |
 | `card_id` | References `lab.board_cards`; unique, so one decision per card |
 | `kind` | `finding` now; `draft` later |
-| `outcome` | `approved`, `approved_edited` or `rejected` |
+| `outcome` | `approved`, `approved_edited` or `rejected`; `expired` when a score finding recovers on its own (migration 012, ADR-0027) |
 | `reject_reason` | One of the list above; required when rejected, null otherwise (a check constraint) |
 | `note` | Up to 500 characters, private |
 | `title_before`, `title_after` | Title before and after an edit |
 | `edit_size` | 0 to 100 |
 | `decided_at` | When the decision was made |
 
-- **Roles:** `lab_admin` can **select and insert only**: no update or delete, so the record is append-only. `lab_agent` and `lab_public` get no access. RLS is enabled with an admin policy.
+- **Roles:** `lab_admin` can **select and insert only**: no update or delete, so the record is append-only. `lab_agent` and `lab_public` get no access to the table; `lab_agent` can only call `lab.expire_score_findings` (ADR-0027). RLS is enabled with an admin policy.
 - **One transaction per decision:** insert the decision, update the card's stage (`where stage in ('new','airlock')`, so a double click or two tabs can't decide twice), and update the title if edited.
 - Not public in this PR. A later public view could show counts only ("N findings reviewed, M false alarms"). That needs Henry's OK first.
 

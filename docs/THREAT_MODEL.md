@@ -116,6 +116,8 @@ Status: **Planned** (in the plan, not built yet), **Built** (code and test exist
 | T-D4 | D | Something keeps Neon awake (frequent cache refills, polling, monitors, open connections), the month's compute runs out mid-month and every query fails until the 1st. This happened to a client site in Oct 2026 | ASVS: availability / configuration | **S41** snapshot, **S42** weekly usage check, **S43** static monitor URLs, **S44** 402 handling; playbook audit on client builds | Planned (Oct 28) |
 | T-D3 | T | A bad migration damages data and there's no recovery beyond the free plan's 6-hour restore window | ASVS: data protection | S21 migrations only; take a `pg_dump` before each migration on production | Accepted with that habit |
 
+**Expiring findings (ADR-0027):** `lab_agent` can call `lab.expire_score_findings` with any score, so a compromised agent could close waiting score-drop findings. Accepted: the function can do nothing else, every closure is recorded with the score given, and down findings are untouched.
+
 ## Unmitigated threats, with proposed fixes
 
 These aren't new features; they're configuration rules that close gaps. Henry decides yes or no for each.
