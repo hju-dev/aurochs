@@ -106,14 +106,16 @@ export function extractLinks(html: string, pageUrl: string): string[] {
 type LinkFetch = (url: string, method: 'HEAD' | 'GET') => Promise<{ status: number }>
 const defaultLinkFetch: LinkFetch = (url, method) => fetchWithTimeout(url, { method, redirect: 'follow' })
 
-// A link is broken when it answers 400 or above, or not at all. Some servers refuse HEAD, so those get a GET.
+// A link is broken when it answers 400 or above, or not at all. LinkedIn answers any automated check
+// with 999, whether or not the page exists, so that says nothing about the link.
+// Some servers refuse HEAD, so those get a GET.
 // Five at a time, so a page full of links doesn't flood anyone.
 export async function brokenLinks(links: string[], fetch: LinkFetch = defaultLinkFetch): Promise<string[]> {
   const isBroken = async (url: string) => {
     try {
       let { status } = await fetch(url, 'HEAD')
       if (status === 405 || status === 501) ({ status } = await fetch(url, 'GET'))
-      return status >= 400
+      return status >= 400 && status !== 999
     } catch {
       return true
     }

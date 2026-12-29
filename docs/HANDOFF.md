@@ -2,11 +2,12 @@
 
 **Read this first in every new session**, before the rest of the "Read these first" list in `CLAUDE.md`. At the end of a session, Claude rewrites this file: what's done, what's next, and what the next session must not forget. Keep it to one screen; detail belongs in the build journal and the other docs.
 
-Last updated: Dec 24, 2026 (local session, after the Airlock went live and its cleanup). Sessions run **locally** on Henry's machine (Claude Code in `C:\Users\h\aurochs`, or `C:\Users\h\HJU.dev`). The portfolio now lives at **hju-dev.net** (DNS at Porkbun, served by Vercel).
+Last updated: Dec 29, 2026 (local session, after the Med Bay fixes). Sessions run **locally** on Henry's machine (Claude Code in `C:\Users\h\aurochs`, or `C:\Users\h\HJU.dev`). The portfolio now lives at **hju-dev.net** (DNS at Porkbun, served by Vercel).
 
 ## State
 
 - **Live:** Med Bay (runs 1–3 times a day, label "At least daily", migration 009), the snapshot pipeline, /aurochs, the three boards (`/control/boards`), the 24-hour stale badge and the 23-hour Healthchecks grace (ADR-0025).
+- **Med Bay fixes, Dec 29:** Control's Alerts page lists each broken link (portfolio PR [hju-dev/HJU.dev#61](https://github.com/hju-dev/HJU.dev/pull/61), live, not checked signed in). LinkedIn's 999 answer no longer counts as a broken link. One client site had no PageSpeed score from Dec 2 because its page froze in Google's test; aurochs PR #43 now records the reason and retries less. It doesn't by itself bring the score back. PageSpeed's web page scored that site 88 on Dec 29, so check whether the next scheduled audit (05:41 ICT) saves a score.
 - **The Airlock (spec `docs/design/AIRLOCK_SPEC.md`, approved Dec 21):** migration 011 (`lab.airlock_decisions`, append-only for `lab_admin`) is **on production** (aurochs PR #40; backup `private/prod-before-011.dump`). The Control screens are **live** (portfolio PR [hju-dev/HJU.dev#56](https://github.com/hju-dev/HJU.dev/pull/56), merged with Henry's OK): the queue at `/control/airlock`, the item page with approve, edit or reject, and an Aurochs panel on the overview. Henry reports that he has been through the waiting findings and added `HEALTHCHECKS_READ_KEY` in Vercel. Claude hasn't checked either on production, because both are behind his sign-in.
 - **Recon is labeled "Planned"** in the database (migration 010, on production Dec 20). Forge, Reactor and run replays are still docs only. The ship register in `docs/design/EXPERIENCE_DISCOVERY.md` lists what is live, partial or planned.
 - **Control is at `/control`**, not `/dashboard` (docs fixed Dec 20, aurochs PR #37).
