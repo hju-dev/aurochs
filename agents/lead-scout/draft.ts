@@ -77,7 +77,7 @@ export function templateDraft({ request, problems }: Brief): string {
 const NUMBER_WORDS = ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'half', 'double', 'dozens', 'hundreds', 'thousands']
 const PLATFORM_NAMES = ['wix', 'squarespace', 'wordpress', 'shopify', 'webflow']
 const RULES: [string, RegExp][] = [
-  ['a price', /[$€£฿]|\b(?:USD|dollars?|price[ds]?|free|discount)\b/i],
+  ['a price', /[$€£฿]|\b(?:USD|dollars?|price[ds]?|discount|for free|free of charge|no charge|free (?:quote|audit|fix|trial|work))\b/i],
   ['a banned phrase', /just following up|checking in|circling back|touching base|bumping this/i],
   ['an introduction', /\b(?:I['’]m|I am|my name is) (?:Henry|a\b)|^\s*(?:hi|hello|hey|dear)\b/i],
   ['a web address or email address', /https?:|www\.|@|\b[a-z0-9-]+\.(?:com|org|net|dev|io|co|example)\b|\[(?:email|phone) removed\]/i],

@@ -61,7 +61,7 @@ export const CATALOG: Record<Issue, Entry> = {
     effect: 'Some visitors on phones may leave before the page finishes loading.',
     fix: "shrink the largest images and delay the scripts the page doesn't need at first",
     included: ['Find what slows the home page on phones', 'Compress and resize its images', "Delay scripts it doesn't need at first"],
-    excluded: ['A redesign', 'Speed work on other pages', 'A promised score'],
+    excluded: ['A redesign', 'Speed work on other pages'],
     done: "You get before-and-after results from the same Google phone test.",
   },
   missing_meta: {
@@ -70,7 +70,7 @@ export const CATALOG: Record<Issue, Entry> = {
     effect: "Google may choose its own text for your search result, and it may not describe the business well.",
     fix: 'write a clear search title and description for the home page',
     included: ['Write the home page title and description', 'Add them to the site'],
-    excluded: ['Titles and descriptions for other pages', 'Any promise about search ranking'],
+    excluded: ['Titles and descriptions for other pages'],
     done: 'The home page has a title and description you approved.',
   },
 }

@@ -80,12 +80,16 @@ const GOOD =
 
 describe('checks on a draft', () => {
   const check = async (draft: string, ids = ['p1']) => draftProblems({ draft, problem_ids: ids }, briefFor(REQUEST, await audit('broken-link')))
-  test('a good draft passes', async () => expect(await check(GOOD)).toEqual([]))
+  test('a good draft passes', async () => {
+    expect(await check(GOOD)).toEqual([])
+    expect(await check(`${GOOD} Does your host include a free certificate?`)).toEqual([])
+  })
   test.each([
     ['a number from nowhere', `${GOOD} About 35 visitors a day see it.`, 'not in the evidence'],
     ['an amount in words', `${GOOD} Dozens of people see it.`, 'not in the evidence'],
     ['the wrong platform', `${GOOD} Shopify makes this easy.`, 'wrong platform'],
     ['a price', `${GOOD} It costs $.`, 'a price'],
+    ['an offer of free work', `${GOOD} I can do it for free.`, 'a price'],
     ['a promise', `${GOOD} This will increase your sales.`, 'a promise'],
     ['a certain loss', `${GOOD} You're losing customers.`, 'a certain loss'],
     ['a greeting', `Hi there. ${GOOD}`, 'an introduction'],
