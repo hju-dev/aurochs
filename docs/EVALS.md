@@ -185,6 +185,8 @@ Written before any draft was made. Recon is now a script plus one Gemini call (A
 
 The prompt is tried out on the planted sites first. The saved sites get at most two rounds, `r1` and `r2`.
 
+**Changed after the `r1` drafts were made and before any were scored:** the template said what "done" looks like as if it were already true. Its wording was corrected. Gemini's drafts weren't touched.
+
 **Limits.** Seven of 9 is a practical bar, not proof: with no real preference, 7 or more would happen about 9% of the time. The template always has the same shape, so Henry may work out which draft is which. Code catches wrong numbers, platforms, prices and promises, but not every false sentence, so Accurate still depends on Henry. No outside developer has judged the drafts.
 
 **Changed on the way (section 7's rule for `no_contact_path`).** A home page sent with under 100 characters of text is filled in later by JavaScript, which the tools don't run. It now gives "not checked" instead of a finding. This fixes the one mistake in the go/no-go check; that result stands as recorded.

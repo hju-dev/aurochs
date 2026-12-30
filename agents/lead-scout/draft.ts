@@ -68,8 +68,8 @@ export function templateDraft({ request, problems }: Brief): string {
   if (!first) throw new Error('nothing to propose')
   return [
     `${first.measured} ${first.effect}`,
-    `You asked for ${request}. While I work on that, I can ${first.fix}. ${first.done}`,
-    ...rest.map((p) => `I also noticed this: ${p.measured} I can ${p.fix}.`),
+    `You asked for ${request}. While I work on that, I can ${first.fix}. It's done when ${first.done[0]!.toLowerCase()}${first.done.slice(1)}`,
+    ...rest.map((p) => `${p.measured} I can ${p.fix} too.`),
     'Would you like me to start there?',
   ].join('\n\n')
 }

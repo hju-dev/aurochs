@@ -21,7 +21,7 @@ const MAX_CALLS = 20 // 9 sites, two calls each at most
 export const PREFERRED_ON = 7 // of the 9 sites
 const CRITERIA = ['accurate', 'specific', 'tone', 'problem_first'] as const
 
-export type DraftPair = { site: string; url: string; brief: Brief; card: Check[]; template: string; drafted: Drafted; model: string; code: string | null; at: string }
+export type DraftPair = { site: string; url: string; brief: Brief; card: Check[]; drafted: Drafted; model: string; code: string | null; at: string }
 type Scores = Record<(typeof CRITERIA)[number], number>
 export type Scored = { site: string; gemini: Scores; template: Scores; preferred: 'gemini' | 'template' | 'tie' }
 
@@ -75,7 +75,7 @@ async function make(round: string) {
     const results = await runEveryCheck(s.url, s.source)
     const brief = briefFor(s.request, results)
     const drafted = await writeDraft(brief, generate)
-    const pair: DraftPair = { site: s.id, url: s.url, brief, card: scorecard(results), template: brief.problems.length ? templateDraft(brief) : '', drafted, model: MODEL, code: codeVersion(), at: new Date().toISOString() }
+    const pair: DraftPair = { site: s.id, url: s.url, brief, card: scorecard(results), drafted, model: MODEL, code: codeVersion(), at: new Date().toISOString() }
     saveJson(file, pair)
     console.log(`${s.id}: ${brief.problems.length} problems, draft by ${drafted.by}, ${drafted.attempts.length} calls${drafted.attempts.flatMap((a) => a.wrong).map((w) => `\n    rejected: ${w.replace(/: .*/, '')}`).join('')}`)
   }
@@ -99,7 +99,8 @@ function makePage(round: string) {
   const key = readJson(keyFile) as Record<string, 'A' | 'B'>
   const out = at('drafts', `score-${round}.html`)
   save(out, draftsPage(round, pairs.map((p) => {
-    const [a, b] = key[p.site] === 'A' ? [p.drafted.draft!, p.template] : [p.template, p.drafted.draft!]
+    const template = templateDraft(p.brief)
+    const [a, b] = key[p.site] === 'A' ? [p.drafted.draft!, template] : [template, p.drafted.draft!]
     return { site: p.site, url: p.url, request: p.brief.request, card: p.card, facts: p.brief.problems.map((x) => x.measured), screenshot: screenshot(p.site), a, b }
   })))
   console.log(`Made ${out}`)
