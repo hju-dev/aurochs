@@ -43,7 +43,10 @@ export function saveCapture(id: string, capture: Omit<Capture, 'exchanges'>, see
   saveJson(join(captureDir(id), 'capture.json'), { ...capture, exchanges })
 }
 
-export const isCaptured = (id: string) => existsSync(join(captureDir(id), 'capture.json'))
+export const isCaptured = (id: string, url: string) => {
+  const file = join(captureDir(id), 'capture.json')
+  return existsSync(file) && (readJson(file) as Capture).url === new URL(url).href
+}
 export const pageSpeedFiles = (id: string) => (existsSync(captureDir(id)) ? readdirSync(captureDir(id)).filter((f) => /^pagespeed-\d\.json$/.test(f)).sort() : [])
 const pageSpeedRuns = (id: string) => pageSpeedFiles(id).map((f) => readJson(join(captureDir(id), f)))
 

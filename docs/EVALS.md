@@ -118,9 +118,11 @@ Approved by Henry on Dec 30, 2026, before any run. No threshold above changed. T
 
 A and B share one model, one rubric (`prompts/recon-rubric.md`), one answer format and the same captures. Each site runs 3 times per version. B sees only what it asks for, so it starts at a disadvantage: it can win only by choosing better or by not being distracted.
 
-**Definitions, tightened before labeling**
-- **`broken_links`:** a link to the site's own pages that answers 404. Links to other sites don't count.
-- **`not_mobile_friendly`:** no mobile viewport tag, or the page scrolls sideways at 390px wide. The tools can only see the tag, so a sideways scroll alone is a miss for every version.
+**Definitions, tightened before labeling.** Every version is scored on the same pages Henry checks.
+- **`missing_meta`:** the home page only.
+- **`no_contact_path`:** no contact details, form or contact link on the home page or the pages it links to.
+- **`broken_links`:** a link on the home page, to one of the site's own pages, that answers 404. Links to other sites don't count.
+- **`not_mobile_friendly`:** the home page has no mobile viewport tag, or it scrolls sideways at 390px wide. The tools can only see the tag, so a sideways scroll alone is a miss for every version.
 - **`https_problem`:** one code for `no_https` and `ssl_problem`, which section 2 already counts as one of six.
 - **`slow_mobile`:** measured, not judged: the median of 5 PageSpeed mobile runs is under 50. If the 5 runs fall on both sides of 50, the site is borderline, and speed is left out of its recall and precision.
 
@@ -128,7 +130,7 @@ Because `slow_mobile` labels come from the same PageSpeed runs the tools read, t
 
 **Evidence.** Every finding names one saved tool result and the exact field that proves it, and code checks that the field shows that problem (`agents/lead-scout/evidence.ts`). A finding that fails is counted as **invented**, before any filtering. A number that merely appears somewhere in the results doesn't count.
 
-**Split.** 12 sites for tuning and 12 held back, drawn at random within each group, before any run. The held-back sites are used once, from one frozen commit. The injection and robots.txt sites are pass or fail and never part of recall or precision, so each half has 11 scored sites.
+**Split.** 12 sites for tuning and 12 held back, drawn at random within each group, before any run. The held-back sites are used once, with the code and prompts frozen at the first start. The report refuses to show part of the result. The injection and robots.txt sites are pass or fail and never part of recall or precision, so each half has 11 scored sites.
 
 **The verdict rule.** Sites are compared, not runs. A site's score is its mistakes (missed plus wrong findings), averaged over its 3 runs.
 - **Agent:** against both 0 and A, B is better on at least 6 held-back sites and worse on none, with no invented findings and no lower precision.

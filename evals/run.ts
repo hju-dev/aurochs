@@ -4,12 +4,11 @@
 //   node --env-file=.env evals/run.ts held-back          the other 12, once, from committed code
 // GEMINI_DAILY_LIMIT must hold today's limit from https://aistudio.google.com/rate-limit; it is never assumed.
 // At most 40 Gemini calls each time it's started. Prints ids and counts only.
-import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { MAX_TURNS, agentAudit, scriptAudit } from '../agents/lead-scout/audit.ts'
 import { CALLS_PER_RUN, CallCapError, MODEL, createGemini } from '../agents/lead-scout/gemini.ts'
 import type { Source } from '../agents/lead-scout/source.ts'
-import { at, loadLabels, readJson, saveJson, split } from './data.ts'
+import { at, codeVersion, loadLabels, readJson, saveJson, split } from './data.ts'
 import { plantedSites } from './planted.ts'
 import { isCaptured, replaySource, speedOf } from './replay.ts'
 
@@ -19,7 +18,6 @@ const stop = (message: string): never => {
   console.error(message)
   process.exit(1)
 }
-const git = (...args: string[]) => spawnSync('git', args, { encoding: 'utf8' }).stdout.trim()
 
 const [set, roundName] = process.argv.slice(2)
 const key = process.env.GEMINI_API_KEY ?? stop('Add GEMINI_API_KEY to .env, then run this again.')
@@ -38,19 +36,19 @@ if (set === 'planted') {
   const labels = new Map(loadLabels().map((l) => [l.id, l]))
   for (const id of ids) {
     if (!labels.has(id)) stop(`${id} has no saved label, so Recon may not run on it.`)
-    if (!isCaptured(id) || !speedOf(id)) stop(`${id} has no complete capture yet.`)
+    if (!isCaptured(id, labels.get(id)!.url) || !speedOf(id)) stop(`${id} has no complete capture yet.`)
   }
   round = set === 'tuning' ? `tuning-${roundName}` : 'held-back'
   sites = ids.map((id) => ({ id, url: labels.get(id)!.url, source: () => replaySource(id) }))
 } else stop('Use one of: planted, tuning <round>, held-back')
 
-// The held-back sites are used once. The first start freezes the commit; any other commit is refused after that.
-const commit = git('rev-parse', 'HEAD')
+// The held-back sites are used once. The first start freezes the code and prompts; docs can still change.
+const code = codeVersion()
 if (round! === 'held-back') {
-  if (git('status', '--porcelain', '--', 'agents', 'evals', 'prompts', 'lib')) stop('Commit every change first: the held-back run uses frozen code.')
+  if (!code) stop('Commit every change first: the held-back run uses frozen code.')
   const frozen = at('runs', 'held-back', 'frozen.json')
-  if (!existsSync(frozen)) saveJson(frozen, { commit, at: new Date().toISOString() })
-  else if ((readJson(frozen) as { commit: string }).commit !== commit) stop('The held-back run was started from another commit. These sites cannot be reused.')
+  if (!existsSync(frozen)) saveJson(frozen, { code, at: new Date().toISOString() })
+  else if ((readJson(frozen) as { code: string }).code !== code) stop('The held-back run was started with different code. These sites cannot be reused.')
 }
 
 // Google's day starts at midnight Pacific time.
@@ -82,7 +80,7 @@ for (let repeat = 1; repeat <= REPEATS; repeat++) {
       try {
         const before = gemini.callsLeft()
         const audit = await (version === 'A' ? scriptAudit : agentAudit)(site.url, site.source(), gemini.generate)
-        saveJson(file, { site: site.id, version, repeat, model: MODEL, commit, at: new Date().toISOString(), calls: before - gemini.callsLeft(), audit })
+        saveJson(file, { site: site.id, version, repeat, model: MODEL, code, at: new Date().toISOString(), calls: before - gemini.callsLeft(), audit })
         done++
       } catch (err) {
         // A failed API call is not the version's mistake: nothing is saved and the audit is tried again next time.

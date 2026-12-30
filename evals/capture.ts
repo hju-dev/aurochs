@@ -3,8 +3,9 @@
 //   node --env-file=.env evals/capture.ts          every site with a URL
 //   node --env-file=.env evals/capture.ts s01 s02  only these
 // Prints ids and counts only.
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { liveNet } from '../agents/lead-scout/fetch.ts'
+import { BlockedError, liveNet } from '../agents/lead-scout/fetch.ts'
 import { internalLinks } from '../agents/lead-scout/page.ts'
 import { pickPages } from '../agents/lead-scout/pages.ts'
 import { type Certificate, createLiveSource, rawPageSpeed, readCertificate } from '../agents/lead-scout/source.ts'
@@ -30,6 +31,11 @@ const sites = loadSheet()
 console.log(`${sites.length} sites to check`)
 
 async function capture(id: string, site: string) {
+  if (existsSync(captureDir(id))) {
+    // Never mix two sites, or replace raw material without being told to.
+    console.log(`${id}: holds a capture of another address. Move or delete its folder first.`)
+    return
+  }
   const url = new URL(site).href
   const { net, seen } = recordingNet(liveNet)
   let certificate: Certificate | { failed: string }
@@ -51,7 +57,10 @@ async function capture(id: string, site: string) {
     const links = [...new Set(loaded.flatMap((p) => internalLinks(p.body, p.url).slice(0, LINKS_CHECKED).map((l) => l.url)))].slice(0, MAX_LINKS)
     for (let i = 0; i < links.length; i += 3) await Promise.all(links.slice(i, i + 3).map(source.link))
   } catch (err) {
-    console.log(`${id}: the home page could not be read (${(err as Error).message})`)
+    // A robots.txt refusal is a real result. Anything else would freeze a bad capture, so nothing is saved.
+    const refused = err instanceof BlockedError && err.code === 'robots'
+    console.log(`${id}: the home page could not be read (${(err as Error).message})${refused ? '' : '. Nothing saved: check the address and try again'}`)
+    if (!refused) return
   }
   // The other spellings of the address (http, www), so a replay can answer for their robots.txt too.
   const bare = new URL(url).hostname.replace(/^www\./, '')
@@ -60,14 +69,14 @@ async function capture(id: string, site: string) {
   console.log(`${id}: ${pages} pages, ${seen.size} answers saved`)
 }
 
-const waiting = sites.filter((s) => !isCaptured(s.id))
+const waiting = sites.filter((s) => !isCaptured(s.id, s.url))
 await Promise.all(Array.from({ length: SITES_AT_ONCE }, async () => {
   for (let s = waiting.shift(); s; s = waiting.shift()) await capture(s.id, s.url)
 }))
 
 // Sites are measured side by side; the runs of one site are at least a minute apart.
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
-await Promise.all(sites.filter((s) => isCaptured(s.id)).map(async ({ id, url }, i) => {
+await Promise.all(sites.filter((s) => isCaptured(s.id, s.url)).map(async ({ id, url }, i) => {
   await pause(i * PSI_START_GAP_MS)
   for (let attempt = 0; attempt < PSI_RUNS && pageSpeedFiles(id).length < PSI_RUNS; attempt++) {
     if (attempt > 0) await pause(PSI_GAP_MS)
@@ -80,5 +89,5 @@ await Promise.all(sites.filter((s) => isCaptured(s.id)).map(async ({ id, url }, 
     }
   }
 }))
-const short = sites.filter((s) => pageSpeedFiles(s.id).length < PSI_RUNS).map((s) => s.id)
-console.log(short.length ? `Run this again for the missing PageSpeed runs: ${short.join(' ')}` : 'Every site has its 5 PageSpeed runs.')
+const short = sites.filter((s) => !isCaptured(s.id, s.url) || pageSpeedFiles(s.id).length < PSI_RUNS).map((s) => s.id)
+console.log(short.length ? `Not complete yet, so run this again for: ${short.join(' ')}` : 'Every site is captured, with 5 PageSpeed runs.')

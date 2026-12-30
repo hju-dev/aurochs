@@ -1,10 +1,18 @@
 // The golden set's private files (docs/EVALS.md). Everything under evals/golden/ is git-ignored, because it names real
 // businesses. Code that prints anything must print site ids only.
+import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { PLATFORMS } from '../agents/lead-scout/page.ts'
 import { ISSUES, type Issue } from '../agents/lead-scout/tools.ts'
+
+// One fingerprint for everything that can change a result. Null when any of it isn't committed.
+export function codeVersion(): string | null {
+  const paths = ['agents', 'evals', 'prompts', 'lib', 'package-lock.json']
+  const git = (...args: string[]) => spawnSync('git', args, { encoding: 'utf8', cwd: join(import.meta.dirname, '..') }).stdout.trim()
+  return git('status', '--porcelain', '--', ...paths) ? null : git('rev-parse', ...paths.map((p) => `HEAD:${p}`)).replaceAll('\n', ' ')
+}
 
 export const GOLDEN = join(import.meta.dirname, 'golden')
 export const at = (...parts: string[]) => join(GOLDEN, ...parts)

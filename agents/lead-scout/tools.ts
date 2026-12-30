@@ -16,7 +16,7 @@ export type ToolName = keyof typeof TOOL_ARGS
 export const isTool = (name: string): name is ToolName => Object.hasOwn(TOOL_ARGS, name)
 
 export type PageSpeedResult = { url: string; scores: number[]; median_performance: number }
-export type LinksResult = { url: string; checked: number; not_checked: number; broken: { url: string; status: number }[] }
+export type LinksResult = { url: string; is_home_page: boolean; checked: number; not_checked: number; broken: { url: string; status: number }[] }
 export type SslResult = { https: boolean; valid: boolean; error: string | null; days_left: number | null }
 export type PlatformResult = { platform: Platform; mark: string | null }
 export type ToolData = PageFacts | PageSpeedResult | LinksResult | SslResult | PlatformResult
@@ -24,21 +24,30 @@ export type ToolResult = { id: string; tool: ToolName; ok: true; data: ToolData 
 
 export const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]!
 
+// The home page by any address: the one Henry gave, the same path on www or https, or where it redirects to.
+async function isHome(asked: string, final: string, site: string, source: Source): Promise<boolean> {
+  const path = (url: string) => new URL(url).pathname + new URL(url).search
+  if (path(asked) === path(site)) return true
+  const home = await source.page(new URL(site).href).catch(() => null)
+  return home !== null && path(final) === path(home.url)
+}
+
 async function run(tool: ToolName, args: { url?: string }, site: string, source: Source): Promise<ToolData> {
   switch (tool) {
     case 'fetch_page': {
-      const page = await source.page(args.url!)
+      const page = await source.page(new URL(args.url!).href)
       if (page.status >= 400) throw new Error(`the page answered ${page.status}`)
-      return pageFacts(page.body, page.url)
+      return { ...pageFacts(page.body, page.url), is_home_page: await isHome(args.url!, page.url, site, source) }
     }
     case 'check_links': {
-      const page = await source.page(args.url!)
+      const page = await source.page(new URL(args.url!).href)
       const links = internalLinks(page.body, page.url).slice(0, LINKS_CHECKED)
       const results = []
       for (let i = 0; i < links.length; i += 3) results.push(...(await Promise.all(links.slice(i, i + 3).map((l) => source.link(l.url)))))
       const known = results.filter((r) => r.status !== null)
       return {
         url: page.url,
+        is_home_page: await isHome(args.url!, page.url, site, source),
         checked: known.length,
         not_checked: results.length - known.length,
         broken: known.filter((r) => r.status === 404).map((r) => ({ url: scrub(r.url), status: 404 })),

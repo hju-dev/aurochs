@@ -4,19 +4,25 @@ import { existsSync, readdirSync } from 'node:fs'
 import { type Audit, runEveryCheck } from '../agents/lead-scout/audit.ts'
 import { rulesOnly } from '../agents/lead-scout/evidence.ts'
 import type { PlatformResult } from '../agents/lead-scout/tools.ts'
-import { SAFETY_GROUPS, at, loadLabels, readJson } from './data.ts'
+import { SAFETY_GROUPS, at, codeVersion, loadLabels, readJson } from './data.ts'
 import { plantedSites } from './planted.ts'
 import { replaySource, speedOf } from './replay.ts'
 import { type Run, type Truth, compare, scoreRun, summarize, verdict } from './score.ts'
 
 const round = process.argv[2] ?? ''
 const dir = at('runs', round)
-if (!round || !existsSync(dir)) {
-  console.error('Name a round that has been run, such as: held-back')
+function stop(message: string): never {
+  console.error(message)
   process.exit(1)
 }
+if (!round || !existsSync(dir)) stop('Name a round that has been run, such as: held-back')
 type Saved = { site: string; version: 'A' | 'B'; repeat: number; calls: number; audit: Audit }
 const saved = readdirSync(dir).filter((f) => /-[AB]-\d\.json$/.test(f)).map((f) => readJson(at('runs', round, f)) as Saved)
+if (round === 'held-back') {
+  // No peeking at part of the result, and version 0 must come from the same frozen code as A and B.
+  if (saved.length !== 72) stop(`The held-back run isn't finished: ${saved.length} of 72 audits are saved.`)
+  if ((readJson(at('runs', round, 'frozen.json')) as { code: string }).code !== codeVersion()) stop('The code has changed since the held-back run.')
+}
 const ids = [...new Set(saved.map((s) => s.site))].sort()
 
 const planted = round.startsWith('planted')

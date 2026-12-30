@@ -35,7 +35,7 @@ describe('personal details are removed before text can reach Gemini (S25)', () =
     expect(text_was_cut).toBe(true)
   })
   test('a link whose address holds an email is left out', () => {
-    expect(facts('<a href="/u/jo@shop.example">Jo</a><a href="/ok">Ok</a>').links.map((l) => l.url)).toEqual(['https://shop.example/ok'])
+    expect(facts('<a href="/u/jo@shop.example">Jo</a><a href="/u/jo%40shop.example">Jo</a><a href="/ok">Ok</a>').links.map((l) => l.url)).toEqual(['https://shop.example/ok'])
   })
 })
 
@@ -44,6 +44,17 @@ describe('page facts', () => {
     const f = facts(`<body>${'word '.repeat(2000)}<a href="mailto:jo@shop.example">Email</a><a href="tel:5550104477">Call</a></body>`)
     expect(f.contact).toEqual({ email: true, phone: true, form: false, contact_link: false })
     expect(JSON.stringify(f)).not.toMatch(/jo@|5550104477/)
+  })
+  test.each(['Updated 2026-12-30', '12/30/2026', 'Austin, TX 90210-1234', 'Open 10.00 - 18.00', 'Order 5550104477123'])('"%s" is not a way to make contact', (text) =>
+    expect(facts(`<body>${text}</body>`).contact.phone).toBe(false))
+  test.each(['Call 555-010-4477', 'Call (555) 010-4477', '+44 20 7946 0958', '020 7946 0958', '<a href="tel:5550104477">Call</a>'])('"%s" is', (html) =>
+    expect(facts(`<body>${html}</body>`).contact.phone).toBe(true))
+  test('links with dates or product numbers stay in the list', () => {
+    const paths = ['/2024/05/12/post', '/product/5550104477', '/2024-05-12']
+    expect(facts(paths.map((p) => `<a href="${p}">x</a>`).join('')).links.map((l) => new URL(l.url).pathname)).toEqual(paths)
+  })
+  test('a badly encoded link does not break the page', () => {
+    expect(facts('<a href="/%E0%A4%A">x</a>').links).toHaveLength(1)
   })
   test('an icon title or a commented-out tag is not the page title', () => {
     expect(facts('<head><!-- <title>Old</title> --></head><svg><title>Logo</title></svg>').title).toBe('')
@@ -86,7 +97,7 @@ describe('planted faults, plain script (version 0)', () => {
 describe('evidence check (S8): the finding must point at the field that proves it', () => {
   const results: ToolResult[] = [
     { id: 'e1', tool: 'run_pagespeed', ok: true, data: { url: 'https://shop.example/', scores: [40, 41, 42, 43, 44], median_performance: 42 } },
-    { id: 'e2', tool: 'check_links', ok: true, data: { url: 'https://shop.example/', checked: 42, not_checked: 0, broken: [] } },
+    { id: 'e2', tool: 'check_links', ok: true, data: { url: 'https://shop.example/', is_home_page: true, checked: 42, not_checked: 0, broken: [] } },
     { id: 'e3', tool: 'check_ssl', ok: false, error: 'TLS timeout' },
   ]
   test.each([
@@ -99,6 +110,35 @@ describe('evidence check (S8): the finding must point at the field that proves i
     ['slow_mobile', 'e1', 'constructor', 'wrong_evidence'],
   ] as const)('%s from %s.%s: %s', (issue, result_id, field, verdict) =>
     expect(checkFinding({ issue, result_id, field }, results)).toBe(verdict))
+})
+
+describe('each issue is judged on the pages named in EVALS.md section 7', () => {
+  const page = (id: string, home: boolean, contact = false): ToolResult => ({
+    id, tool: 'fetch_page', ok: true,
+    data: { ...facts('<body>x</body>'), is_home_page: home, contact: { email: contact, phone: false, form: false, contact_link: false } },
+  })
+  test('a missing title or viewport counts on the home page only', () => {
+    for (const [issue, field] of [['missing_meta', 'title'], ['not_mobile_friendly', 'has_mobile_viewport']] as const) {
+      expect(checkFinding({ issue, result_id: 'e1', field }, [page('e1', true)])).toBe('supported')
+      expect(checkFinding({ issue, result_id: 'e1', field }, [page('e1', false)])).toBe('wrong_evidence')
+    }
+  })
+  test('broken links count on the home page only', () => {
+    const links = (is_home_page: boolean): ToolResult[] => [{ id: 'e1', tool: 'check_links', ok: true, data: { url: 'https://shop.example/', is_home_page, checked: 1, not_checked: 0, broken: [{ url: 'https://shop.example/x', status: 404 }] } }]
+    expect(checkFinding({ issue: 'broken_links', result_id: 'e1', field: 'broken' }, links(true))).toBe('supported')
+    expect(checkFinding({ issue: 'broken_links', result_id: 'e1', field: 'broken' }, links(false))).toBe('wrong_evidence')
+  })
+  test('contact details on any page that was read disprove "no contact path"', () => {
+    const f = { issue: 'no_contact_path', result_id: 'e1', field: 'contact' } as const
+    expect(checkFinding(f, [page('e1', true), page('e2', false)])).toBe('supported')
+    expect(checkFinding(f, [page('e1', true), page('e2', false, true)])).toBe('contradicted')
+  })
+  test('the home page is recognized without its slash', async () => {
+    const site = plantedSites()[0]!
+    const box = createToolbox(site.url, site.source)
+    expect(await box.call('fetch_page', { url: 'https://clean.example' })).toMatchObject({ data: { is_home_page: true } })
+    expect(await box.call('fetch_page', { url: 'https://clean.example/menu' })).toMatchObject({ data: { is_home_page: false } })
+  })
 })
 
 describe('tool arguments', () => {

@@ -67,7 +67,7 @@ export function forModel(value: unknown, key = ''): unknown {
   return value
 }
 
-// Every check, on the home page and the first few pages after it. Version 0 (rulesOnly) uses exactly this evidence.
+// Every check on the home page, plus the first few pages after it (for contact details). Version 0 (rulesOnly) uses exactly this evidence.
 export async function runEveryCheck(site: string, source: Source): Promise<ToolResult[]> {
   const box = createToolbox(site, source)
   const home = await box.call('fetch_page', { url: site })
@@ -77,7 +77,7 @@ export async function runEveryCheck(site: string, source: Source): Promise<ToolR
     pages = pickPages(raw.body, (home.data as PageFacts).url, SCRIPT_PAGES)
   }
   for (const url of pages) await box.call('fetch_page', { url })
-  for (const url of [site, ...pages]) await box.call('check_links', { url })
+  await box.call('check_links', { url: site })
   for (const tool of ['run_pagespeed', 'check_ssl', 'detect_platform'] as const) await box.call(tool, {})
   return box.results
 }

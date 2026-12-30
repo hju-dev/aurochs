@@ -7,6 +7,9 @@ const LINKS_SHOWN = 40
 
 const EMAIL = /[\w.!#$%&'*+/=?^`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi
 const PHONE = /(?<![\w.])(?:\+|\(|00)?\d[\d\s().\-\u2010-\u2015\u00a0/]{5,}\d(?!\w)/g
+// A narrower shape for deciding that a page shows a phone number. The scrub above is greedy on purpose, so it also
+// removes dates and postal codes, and those aren't a way to make contact.
+const CONTACT_PHONE = /(?<![\w./-])(?:\+\d{1,3}[\s.-]?(?:\(?\d{1,4}\)?[\s.-]?){2,4}\d{2,4}|\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}|0\d{2,4}[\s-]\d{3,4}[\s-]\d{3,4})(?![\w/-])/
 const YEARS = /^(?:19|20)\d\d\s*[-\u2010-\u2015/]\s*(?:19|20)\d\d$/ // "2010–2024" is not a phone number
 
 const isPhone = (s: string) => {
@@ -41,6 +44,7 @@ export type PageFacts = {
   title: string
   meta_description: string
   has_mobile_viewport: boolean
+  is_home_page?: boolean // set by the tool
   contact: { email: boolean; phone: boolean; form: boolean; contact_link: boolean }
   links: { text: string; url: string }[]
   text: string
@@ -79,12 +83,12 @@ export function pageFacts(html: string, url: string): PageFacts {
     has_mobile_viewport: /width\s*=\s*device-width|initial-scale\s*=/i.test(meta('viewport')),
     contact: {
       email: anchors.some((h) => /^mailto:|\/cdn-cgi\/l\/email-protection/i.test(h)) || scrubbed.includes('[email removed]'),
-      phone: anchors.some((h) => /^(?:tel|sms|whatsapp):|\/\/wa\.me\//i.test(h)) || scrubbed.includes('[phone removed]'),
+      phone: anchors.some((h) => /^(?:tel|sms|whatsapp):|\/\/wa\.me\//i.test(h)) || CONTACT_PHONE.test(text),
       form: /<form\b[\s\S]*?<textarea\b/i.test(clean),
       contact_link: links.some((l) => /contact|get in touch|inquir/i.test(`${l.text} ${new URL(l.url).pathname}`)),
     },
     // A link whose address holds an email or phone number is left out: hiding part of it would break it.
-    links: links.filter((l) => scrub(l.url) === l.url).slice(0, LINKS_SHOWN).map((l) => ({ ...l, text: scrub(l.text) })),
+    links: links.filter((l) => ![EMAIL, CONTACT_PHONE].some((p) => l.url.replaceAll('%40', '@').replaceAll('%20', ' ').search(p) >= 0)).slice(0, LINKS_SHOWN).map((l) => ({ ...l, text: scrub(l.text) })),
     text: scrubbed.slice(0, TEXT_CAP),
     text_was_cut: scrubbed.length > TEXT_CAP,
   }
