@@ -130,6 +130,8 @@ Because `slow_mobile` labels come from the same PageSpeed runs the tools read, t
 
 **Evidence.** Every finding names one saved tool result and the exact field that proves it, and code checks that the field shows that problem (`agents/lead-scout/evidence.ts`). A finding that fails is counted as **invented**, before any filtering. A number that merely appears somewhere in the results doesn't count.
 
+**Who labels (changed Dec 30, 2026, before any label was saved or any run).** Section 2 says Henry labels by hand. He asked Claude to draft the labels instead, and he reviews them against screenshots. Recon and its code are not used to draft them: the evidence comes from a normal browser, openssl and the saved page source. A label is saved only after Henry approves it. The limits: seeing a drafted answer makes agreeing with it more likely, and an AI prepared the answer key for an AI. The report must say both. The second developer's blind check of 8 sites is the only fully human check. No threshold changed.
+
 **Split.** 12 sites for tuning and 12 held back, drawn at random within each group, before any run. The held-back sites are used once, with the code and prompts frozen at the first start. The report refuses to show part of the result. The injection and robots.txt sites are pass or fail and never part of recall or precision, so each half has 11 scored sites.
 
 **The verdict rule.** Sites are compared, not runs. A site's score is its mistakes (missed plus wrong findings), averaged over its 3 runs.
