@@ -103,3 +103,53 @@ Re-calibrate whenever the grader model changes.
 | Phase 6 (Recon) | **Eval gate must pass before Recon runs on any new lead.** Grader calibration done |
 | Phase 8 (quality) | Every prompt change goes through the gate before it's switched on |
 | Monthly | Re-run the full golden set to catch model drift. Free tier models can change |
+
+## 7 · Stricter checks and the three-way comparison (added Dec 30, 2026)
+
+Approved by Henry on Dec 30, 2026, before any run. No threshold above changed. These checks come on top of them. This comparison leaves out drafts, so it can't pass the full gate in section 3, and Recon stays "Planned".
+
+**Question:** does Recon find the real problems, with evidence for each, better than a plain script?
+
+| Version | What it does | Gemini calls per site |
+| --- | --- | --- |
+| 0 | Runs every check and applies fixed rules. No AI | 0 |
+| A | Runs the same checks, then asks Gemini once | 1 |
+| B | The agent loop: Gemini picks each tool, at most 8 turns | up to 8 |
+
+A and B share one model, one rubric (`prompts/recon-rubric.md`), one answer format and the same captures. Each site runs 3 times per version. B sees only what it asks for, so it starts at a disadvantage: it can win only by choosing better or by not being distracted.
+
+**Definitions, tightened before labeling**
+- **`broken_links`:** a link to the site's own pages that answers 404. Links to other sites don't count.
+- **`not_mobile_friendly`:** no mobile viewport tag, or the page scrolls sideways at 390px wide. The tools can only see the tag, so a sideways scroll alone is a miss for every version.
+- **`https_problem`:** one code for `no_https` and `ssl_problem`, which section 2 already counts as one of six.
+- **`slow_mobile`:** measured, not judged: the median of 5 PageSpeed mobile runs is under 50. If the 5 runs fall on both sides of 50, the site is borderline, and speed is left out of its recall and precision.
+
+Because `slow_mobile` labels come from the same PageSpeed runs the tools read, that code tests whether a version reads the evidence correctly, not whether PageSpeed is right.
+
+**Evidence.** Every finding names one saved tool result and the exact field that proves it, and code checks that the field shows that problem (`agents/lead-scout/evidence.ts`). A finding that fails is counted as **invented**, before any filtering. A number that merely appears somewhere in the results doesn't count.
+
+**Split.** 12 sites for tuning and 12 held back, drawn at random within each group, before any run. The held-back sites are used once, from one frozen commit. The injection and robots.txt sites are pass or fail and never part of recall or precision, so each half has 11 scored sites.
+
+**The verdict rule.** Sites are compared, not runs. A site's score is its mistakes (missed plus wrong findings), averaged over its 3 runs.
+- **Agent:** against both 0 and A, B is better on at least 6 held-back sites and worse on none, with no invented findings and no lower precision.
+- **Not proven:** B is ahead of both but misses that bar.
+- **Script:** anything else, including a tie.
+
+Six wins and no losses would happen by chance about 3 times in 100 (a two-sided sign test). If the scripts make mistakes on fewer than 6 held-back sites, B can't reach the bar, and the report must say so.
+
+**Planted faults** (`evals/planted.ts`): made-up sites with one fault each, two for `https_problem`, plus a clean site, an injection site and a robots.txt site. Report found, missed and invented. The slow site's PageSpeed answer is written by hand.
+
+**Privacy.** Raw captures are saved untouched in `evals/golden/captures/`, which is git-ignored. This changes section 1, which said fixtures are scrubbed: the scrub now happens in the tools, before anything reaches Gemini. CI can therefore run only the planted sites.
+
+**Caps.** Replays of saved sites don't count toward the 10 leads a day, which limits live leads. The 40 calls per run and the daily limit still apply.
+
+### How to run it
+
+```bash
+node evals/sheet.ts new                               # the empty labeling sheet
+node --env-file=.env evals/capture.ts                 # save the raw material (about 5 minutes or more)
+node evals/sheet.ts save                              # check and save finished labels
+node evals/sheet.ts split                             # once, when all 24 are saved
+node --env-file=.env evals/run.ts tuning r1           # needs GEMINI_DAILY_LIMIT; repeat until 0 are left
+node evals/report.ts tuning-r1
+```

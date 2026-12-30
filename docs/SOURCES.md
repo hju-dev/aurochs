@@ -113,6 +113,18 @@ Read from [aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limi
 | OWASP ASVS latest stable version is 5.0.0. | Verified | [owasp.org/asvs](https://owasp.org/asvs) |
 | Exact ASVS 5.0 requirement IDs for each safeguard. | Not yet mapped. THREAT_MODEL.md maps by chapter topic; map IDs in Phase 3 | [ASVS on GitHub](https://github.com/OWASP/ASVS) |
 
+## Crawling and network safety (checked December 30, 2026)
+
+| Fact | Status | Source |
+| --- | --- | --- |
+| robots.txt: the longest matching rule wins and allow wins an equal match; groups for the same agent are merged; a 4xx answer means no rules; a 5xx or network error means nothing may be fetched; read at least 500 KiB. | Verified | [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309.txt), sections 2.2 to 2.5 |
+| RFC 9309 says to follow at least 5 redirects for robots.txt, even to another domain. Recon follows 3, on the site's own domain only, and otherwise fetches nothing. That is stricter on purpose. | Verified; our choice | RFC 9309, section 2.3.1.2 |
+| IPv4 addresses that aren't ordinary public hosts (registry updated Dec 8, 2026). Recon refuses every listed block. | Verified | [IANA IPv4 special-purpose registry](https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml) |
+| The same for IPv6 (registry updated Oct 9, 2025). Recon also refuses everything outside 2000::/3, the global unicast range. | Verified | [IANA IPv6 special-purpose registry](https://www.iana.org/assignments/iana-ipv6-special-registry/iana-ipv6-special-registry.xhtml), [IPv6 address space](https://www.iana.org/assignments/ipv6-address-space/ipv6-address-space.xhtml) |
+| IPv4 multicast is 224.0.0.0 to 239.255.255.255. | Verified | [IANA multicast addresses](https://www.iana.org/assignments/multicast-addresses/multicast-addresses.xhtml) |
+| The median of 5 Lighthouse runs is about twice as stable as 1 run. | Verified | [Lighthouse, variability](https://github.com/GoogleChrome/lighthouse/blob/main/docs/variability.md) |
+| lychee (Apache-2.0 or MIT) has Windows binaries. Google's robots.txt parser (Apache-2.0) has no prebuilt binary and is built with Bazel or CMake. | Verified | [lychee](https://github.com/lycheeverse/lychee), [google/robotstxt](https://github.com/google/robotstxt) |
+
 ## Eval tooling
 
 | Fact | Status | Source |
