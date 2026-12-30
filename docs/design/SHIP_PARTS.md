@@ -7,7 +7,7 @@ The numbers live in the portfolio (`src/components/lab/ship/model.ts`); change t
 | Med Bay | 2.6, 0, 1.5 | 1.6, 0.8, 1.2 | box, with a small drone | 0.4, 1, 1.4 | Live |
 | Airlock | 0, 0, 0 | 0.7, 2.4, 2.4 | ring around the spine | 0, 1.6, 0 | Live |
 | Ship's log | 2.6, 0, -1.5 | 1.4, 0.6, 1 | box | 0.4, 0.6, -1.4 | Live |
-| Recon | -2.7, 0, -1.8 | 1.5, 0.7, 1.2 | box | -1.2, 0.2, -1.4 | Planned |
+| Recon | -3.3, 0, -1.8 | 1.5, 0.7, 1.2 | box | -1.2, 0.2, -1.4 | Planned |
 | Forge | -2.6, 0, 1.8 | 2, 1, 1.4 | box | -0.4, -0.4, 1.6 | Planned |
 | Reactor | -5.6, 0, 0 | 1.2, 1.8, 1.8 | ten-sided drum | -1.6, 0, 0 | Planned |
 | Bridge | 5.2, 0.7, 0 | 1.4, 0.6, 1.2 | six-sided cone | 1, 1.4, 0 | Control (private) |
