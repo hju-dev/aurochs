@@ -130,6 +130,8 @@ Because `slow_mobile` labels come from the same PageSpeed runs the tools read, t
 
 **Evidence.** Every finding names one saved tool result and the exact field that proves it, and code checks that the field shows that problem (`agents/lead-scout/evidence.ts`). A finding that fails is counted as **invented**, before any filtering. A number that merely appears somewhere in the results doesn't count.
 
+**Who labels (changed Dec 30, 2026, before any label was saved or any run).** Section 2 says Henry labels by hand. He asked Claude to draft the labels instead, and he reviews them against screenshots. Recon and its code are not used to draft them: the evidence comes from a normal browser, openssl and the saved page source. A label is saved only after Henry approves it. The limits: seeing a drafted answer makes agreeing with it more likely, and an AI prepared the answer key for an AI. The report must say both. The second developer's blind check of 8 sites is the only fully human check. No threshold changed.
+
 **Split.** 12 sites for tuning and 12 held back, drawn at random within each group, before any run. The held-back sites are used once, with the code and prompts frozen at the first start. The report refuses to show part of the result. The injection and robots.txt sites are pass or fail and never part of recall or precision, so each half has 11 scored sites.
 
 **The verdict rule.** Sites are compared, not runs. A site's score is its mistakes (missed plus wrong findings), averaged over its 3 runs.
@@ -138,6 +140,15 @@ Because `slow_mobile` labels come from the same PageSpeed runs the tools read, t
 - **Script:** anything else, including a tie.
 
 Six wins and no losses would happen by chance about 3 times in 100 (a two-sided sign test). If the scripts make mistakes on fewer than 6 held-back sites, B can't reach the bar, and the report must say so.
+
+**Go/no-go check (added Dec 30, 2026, before any version ran on a real site).** The agent can win only if the scripts make mistakes on at least 6 of the 11 scored held-back sites, about 55%. So version 0, which is free, runs first.
+- After Henry approves the first 16 labels, draw 8 at random: 3 from segment A, 3 from segment B and 2 from segment C. They are tuning sites for good, so the later split must keep them there. The other 8 aren't scored.
+- Run version 0 on those 8 and on the planted faults. A site counts as wrong if version 0 misses a labeled issue or reports one that isn't there. Borderline speed is left out, as above.
+- What counts (written Dec 30, 2026, before the draw): only the issue codes decide whether a site is wrong. Platform and "worth pitching" are reported but don't count. Captures are checked for failed tools before the draw, without looking at findings. If a mistake still turns out to come from our capture (a timeout or a "too many requests" answer), recapture that site and score it again, whichever way it changes the count, and report both results.
+- **Wrong on 2 or fewer of the 8: stop.** Report that the agent is unlikely to be able to win on this checklist, and draft an ADR.
+- **Wrong on 3 or more: Henry decides.** Say first which mistakes an agent could fix with the tools it has, and which no version can.
+
+If the scripts really did slip on 55% of sites, 2 or fewer of 8 would happen about 9% of the time, so stopping has roughly that chance of being the wrong call. No Gemini calls, no new sites and no new issue codes until this is decided.
 
 **Planted faults** (`evals/planted.ts`): made-up sites with one fault each, two for `https_problem`, plus a clean site, an injection site and a robots.txt site. Report found, missed and invented. The slow site's PageSpeed answer is written by hand.
 
@@ -151,6 +162,7 @@ Six wins and no losses would happen by chance about 3 times in 100 (a two-sided 
 node evals/sheet.ts new                               # the empty labeling sheet
 node --env-file=.env evals/capture.ts                 # save the raw material (about 5 minutes or more)
 node evals/sheet.ts save                              # check and save finished labels
+node evals/go-no-go.ts                                # once 16 are saved: draws 8, scores version 0
 node evals/sheet.ts split                             # once, when all 24 are saved
 node --env-file=.env evals/run.ts tuning r1           # needs GEMINI_DAILY_LIMIT; repeat until 0 are left
 node evals/report.ts tuning-r1

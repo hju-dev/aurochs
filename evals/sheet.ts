@@ -6,7 +6,7 @@
 //   node evals/sheet.ts agree    compare the second person's sheet with the saved labels
 import { randomInt } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
-import { COLUMNS, GROUPS, SAFETY_GROUPS, SHEET, at, loadLabels, loadSheet, makeSplit, parseCsv, save, saveJson, toCsv, toLabel } from './data.ts'
+import { COLUMNS, GROUPS, SAFETY_GROUPS, SHEET, at, loadLabels, loadSheet, makeSplit, parseCsv, readJson, save, saveJson, toCsv, toLabel } from './data.ts'
 
 const command = process.argv[2]
 const stop = (message: string): never => {
@@ -43,7 +43,9 @@ if (command === 'new') {
   if (existsSync(at('split.json'))) stop('The split already exists and is never redrawn.')
   const labels = loadLabels()
   if (labels.length !== 24) stop(`All 24 labels are needed first; ${labels.length} are saved.`)
-  const made = makeSplit(labels, () => randomInt(2 ** 32) / 2 ** 32)
+  const drawn = at('go-no-go.json')
+  const used = existsSync(drawn) ? (readJson(drawn) as { sites: string[] }).sites : []
+  const made = makeSplit(labels, () => randomInt(2 ** 32) / 2 ** 32, used)
   saveJson(at('split.json'), { made_at: new Date().toISOString(), ...made })
   console.log(`Split saved: ${made.tuning.length} for tuning, ${made.held_back.length} held back.`)
 } else if (command === 'blind') {
