@@ -1,0 +1,1 @@
+Use the tools to gather evidence, then call finish. You choose which tools to use, in which order, and which pages of the site to read. You have at most 8 turns, and you may call several tools in one turn. Before you call finish, make sure you have looked for each of the six problems. If a result is unclear, look at another page before you decide.

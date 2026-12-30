@@ -24,6 +24,7 @@ Reviewed October 29, 2026 against Henry's tech-stack notes; updated Dec 8, 2026 
 | Analytics | GA4 (already set up) | $0 | — |
 | Search data | Google Search Console on hju-dev.net | Free. Real search terms, indexed pages and errors for a site Henry owns | — |
 | Tests | In use: Vitest in both repos (+ React Testing Library for /aurochs), Playwright with axe-core in the portfolio. Planned: Lighthouse CI on /aurochs, promptfoo (free grader model) for Recon's evals | All free | DONE_CHECKS, EVALS |
+| Outside checks for Recon's evals | lychee (links), openssl (certificates), Google's robotstxt parser (robots.txt). Used only to check Recon's own tools; never part of a live run | Free, open source, and written by someone else, which is the point | EVALS section 7 (Henry, Dec 30, 2026) |
 
 ## Forge client builds: defaults, chosen per client
 
