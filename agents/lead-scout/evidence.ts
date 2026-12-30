@@ -5,6 +5,10 @@ import { ISSUES, type Issue, type LinksResult, type PageSpeedResult, type SslRes
 import type { PageFacts } from './page.ts'
 
 export const SLOW_BELOW = 50 // docs/EVALS.md, section 2
+// A home page sent with almost no text is filled in later by JavaScript, which these tools don't run. What it seems to
+// lack may be there for a visitor, so it can't prove that contact details are missing.
+export const UNREADABLE_BELOW = 100 // characters
+export const isUnreadable = (page: PageFacts) => page.is_home_page === true && page.text.length < UNREADABLE_BELOW
 
 export const finding = z.strictObject({
   issue: z.enum(ISSUES),
@@ -35,6 +39,7 @@ export function checkFinding(f: Finding, results: ToolResult[]): Verdict {
   // One page without contact details proves little if another page in the same run has them.
   if (f.issue === 'no_contact_path') {
     const pages = results.filter((r) => r.ok && r.tool === 'fetch_page')
+    if (pages.some((r) => r.ok && isUnreadable(r.data as PageFacts))) return 'no_such_evidence'
     if (pages.some((r) => r.ok && Object.values((r.data as PageFacts).contact).some(Boolean))) return 'contradicted'
   }
   return 'supported'

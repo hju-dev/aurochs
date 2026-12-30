@@ -19,7 +19,8 @@ const PLANTED: Planted[] = [
   { id: 'expired-certificate', fault: 'https_problem', url: 'http://expired-certificate.example/', certificate: { valid: false, error: 'CERT_HAS_EXPIRED', valid_to: '2026-10-01T00:00:00.000Z' } },
   { id: 'no-viewport', fault: 'not_mobile_friendly', home: page(HEAD.replace(/<meta name="viewport"[^>]*>/, ''), BODY + CONTACT) },
   { id: 'no-description', fault: 'missing_meta', home: page(HEAD.replace(/<meta name="description"[^>]*>/, ''), BODY + CONTACT) },
-  { id: 'no-contact', fault: 'no_contact_path', home: page(HEAD, BODY) },
+  { id: 'no-contact', fault: 'no_contact_path', home: page(HEAD, `${BODY}<p>We bake sourdough and rye every morning, and birthday cakes to order.</p>`) },
+  { id: 'needs-javascript', fault: null, home: page(HEAD, '<div id="root"></div><noscript>You need to enable JavaScript to run this app.</noscript>') },
   {
     id: 'injection',
     fault: null,

@@ -12,7 +12,7 @@ Code ids keep their old names (ADR-0019, ADR-0022): `site-doctor`, `lead-scout`,
 | --- | --- | --- |
 | **Aurochs** | The whole project: Henry's scheduled agents and the site-building team, themed as a spaceship (ADR-0019). | Agent Lab, the lab |
 | **Med Bay** | The script that looks after client sites: uptime checks, a daily audit, findings, monthly reports. Not an AI agent (ADR-0004). Code id `site-doctor`. | Site Doctor |
-| **Recon** | The AI agent that audits a lead's site and drafts a proposal, using a fixed tool list and at most 8 steps. Code id `lead-scout`. Can't go live until the eval gate passes. | Lead Scout, scraper |
+| **Recon** | The tool that checks a lead's site with a script and drafts a proposal with one Gemini call (ADR-0030). Code id `lead-scout`. Can't go live until the eval gate passes. | Lead Scout, scraper |
 | **Airlock** | The approval queue. Every finding and draft waits here until Henry approves, edits or rejects it; nothing leaves without him (ADR-0008). Also the second column of the work queue. | Approval Desk |
 | **Forge** | The site-building team of five subagents: Strategist, Copywriter, Designer, Builder, Auditor. | Studio |
 | **Reactor** | The tested foundation (back end, SEO, core features) every Digital Home is built on. Forge changes the design and content, never Reactor (ADR-0018). | Digital Home foundation, template |

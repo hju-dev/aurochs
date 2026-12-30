@@ -35,6 +35,8 @@ Watches every site you're responsible for and flags problems before the client n
 
 ### F2 · Recon agent
 
+**Changed Dec 31, 2026 (ADR-0030):** Recon is now a script plus one Gemini call, built in the slices in `docs/design/RECON_SPEC.md`. Where this section describes an agent choosing its own tools, or a 0 to 100 score, the spec wins. The input rules, the pitch hold and the evidence check still apply.
+
 A real tool-using agent. Gemini decides which checks to run on each site, reads the results, and stops when it has enough evidence to score the site and draft a pitch. It never sends anything.
 
 **Pitches are on hold until legal sign-off.** A `pitches_enabled` setting is off by default. While it's off, Recon runs fully and you can still approve, edit and reject drafts, so quality tracking keeps working, but nothing can be marked "ready to send". You switch it on only after a Thai immigration lawyer confirms your position on freelance work.
