@@ -1,6 +1,6 @@
 # Ship dressing: how each room gets its surfaces and parts
 
-Dec 31, 2026. Plan only; the live ship is unchanged. Henry chose **ship colors** after the Med Bay style test (portfolio branch `feat/polyhaven-assets`, `/style-test` in `npm run dev`). Positions and sizes stay in `SHIP_PARTS.md`.
+Dec 31, 2026. Plan only; the live ship is unchanged. Henry chose **ship colors** after the Med Bay style test (portfolio branch `feat/ship-dressing`, `/style-test` in `npm run dev`). Positions and sizes stay in `SHIP_PARTS.md`.
 
 ## Rules for every room
 
@@ -44,6 +44,6 @@ From the session that built the rooms on `feat/aurochs-ship` (Dec 31, 2026). Its
 2. Move Med Bay's dressing out of the test into a module `ShipScene.tsx` uses, then check frame time on a real phone.
 3. Airlock, Ship's log, Bridge, hull, each checked at ship distance in every status.
 
-## Open decision
+## Branches
 
-The portfolio branch holds the full 56 MB of source files, in its history and in `public/`, so merging it would also serve them publicly. **Before anything is pushed**, make a new branch from `feat/aurochs-ship` with only the light set, its build script, the loader, its tests, the asset index and the style test. Remove the full-set exports (`ENVIRONMENTS`, `SURFACES`, `KITS`), their tests and the texture-color option there, or the build and tests break. Keep `feat/polyhaven-assets` locally as the archive. It needs Henry's OK.
+Build on `feat/ship-dressing` (portfolio repo, local): `feat/aurochs-ship` plus the light set only. `feat/polyhaven-assets` keeps the 56 MB of source files and the texture-color test as a local archive. **Don't push or merge the archive:** its files would stay in the repo and be served publicly.
