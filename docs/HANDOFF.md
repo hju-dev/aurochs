@@ -2,7 +2,7 @@
 
 **Read this first in every new session**, before the rest of the "Read these first" list in `CLAUDE.md`. At the end of a session, Claude rewrites this file: what's done, what's next, and what the next session must not forget. Keep it to one screen; detail belongs in the build journal and the other docs.
 
-Last updated: Dec 30, 2026 (local session, after Porkbun was connected to Control). Sessions run **locally** on Henry's machine (Claude Code in `C:\Users\h\aurochs`, or `C:\Users\h\HJU.dev`). The portfolio now lives at **hju-dev.net** (DNS at Porkbun, served by Vercel).
+Last updated: Dec 30, 2026 (local session, after the ship rooms were built). Sessions run **locally** on Henry's machine (Claude Code in `C:\Users\h\aurochs`, or `C:\Users\h\HJU.dev`). The portfolio now lives at **hju-dev.net** (DNS at Porkbun, served by Vercel).
 
 ## State
 
@@ -16,7 +16,7 @@ Last updated: Dec 30, 2026 (local session, after Porkbun was connected to Contro
 - **Recon is labeled "Planned"** in the database (migration 010, on production Dec 20). Forge, Reactor and run replays are still docs only. The ship register in `docs/design/EXPERIENCE_DISCOVERY.md` lists what is live, partial or planned.
 - **Recon evals (started Dec 30, approved by Henry):** the five site tools, the plain script (0), one-call script (A), agent loop (B), planted-fault sites, capture and scoring are built and tested with a fake model. No Gemini run has happened. The rules, the verdict bar and the commands are in `docs/EVALS.md` section 7. **Waiting on Henry:** choose and label the 24 sites, and read today's Gemini daily limit in AI Studio. Then: capture, split, tuning (its first 3 sites also settle SP5), the held-back run once, and the report. The injection and robots.txt pages on hju-dev.net need their own go-ahead. Still to do: the lychee, openssl and Google robots.txt comparisons.
 - **Control is at `/control`**, not `/dashboard` (docs fixed Dec 20, aurochs PR #37).
-- **The redesign of /aurochs and Control is paused** (Henry, Dec 21). Decisions so far are in `docs/design/EXPERIENCE_DISCOVERY.md`: the full ship as a blueprint, the Airlock as the centerpiece, one ship with two levels of access, and a 3D ship (option C) with an original design loosely inspired by a large carrier. The sketches are on the branch `prototype/ship-layouts`.
+- **The ship is built, not live** (Dec 30): branch `feat/aurochs-ship` in the portfolio, worktree `C:\Users\h\HJU.dev-ship`, two local commits. It replaces the curve-mark hero and "The floor" on /aurochs, and fixes the public Airlock saying "nothing waiting" while findings waited. Mobile Lighthouse on this machine: about 58–68, the old page 68 (target 90, already missed before). **Waiting on Henry:** look at it, then OK the push and merge. Aurochs records are on branch `design/ship-rooms` (ADR-0028, `docs/design/SHIP_PARTS.md`). Next design step: the Bridge (Control).
 
 ## Next, in order
 

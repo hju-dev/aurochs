@@ -1,0 +1,19 @@
+# The ship: parts list
+
+The numbers live in the portfolio (`src/components/lab/ship/model.ts`); change them there and here together. Units are ship units: x toward the bow, y up, z to starboard. Every room joins the spine straight across (x unchanged, z = 0). "Lift" is how far it moves when the ship is opened up.
+
+| Room | Center (x, y, z) | Size (w, h, d) | Shape | Lift | System |
+| --- | --- | --- | --- | --- | --- |
+| Med Bay | 2.6, 0, 1.5 | 1.6, 0.8, 1.2 | box, with a small drone | 0.4, 1, 1.4 | Live |
+| Airlock | 0, 0, 0 | 0.7, 2.4, 2.4 | ring around the spine | 0, 1.6, 0 | Live |
+| Ship's log | 2.6, 0, -1.5 | 1.4, 0.6, 1 | box | 0.4, 0.6, -1.4 | Live |
+| Recon | -2.7, 0, -1.8 | 1.5, 0.7, 1.2 | box | -1.2, 0.2, -1.4 | Planned |
+| Forge | -2.6, 0, 1.8 | 2, 1, 1.4 | box | -0.4, -0.4, 1.6 | Planned |
+| Reactor | -5.6, 0, 0 | 1.2, 1.8, 1.8 | ten-sided drum | -1.6, 0, 0 | Planned |
+| Bridge | 5.2, 0.7, 0 | 1.4, 0.6, 1.2 | six-sided cone | 1, 1.4, 0 | Control (private) |
+
+Hull: a spine from x = -6 to 4.2, about 1.1 wide, with a forked bow out to x = 6.6 and two swept wings out to z = ±2.35.
+
+Views: top is the deck plan (bow right on wide screens, bow up on phones). The 3D camera looks down at about 37 degrees on wide screens and about 76 degrees on tall ones.
+
+Joints: rooms do not move on their own. Only the drone (bobs during a Med Bay run), the whole ship's slow sway, and the lift.

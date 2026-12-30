@@ -34,6 +34,31 @@ Every visual idea must map to a row here. Status words: **live** (runs and produ
 - **Dec 21, Henry:** the public ship design is **paused**. The system comes first: build what works for Henry (the private side) before what visitors see. The interview resumes at question 3 once the system has more to show.
 - **Dec 21, Henry:** wants the ship to look "a bit more like the Great Fox from Star Fox". Recorded as a mood reference only: Great Fox is a Nintendo design, so the public ship must not copy it or be recognizable as it. Take the general idea (a large carrier with a long hull, swept wings and a forked bow) and design an original vessel.
 
+## Resumed Dec 30, 2026
+
+Changed since the Dec 20 register:
+
+- Airlock: the queue and the approve, edit and reject screens are live on Control (per HANDOFF; not checked signed in).
+- Recon: site tools and eval harness built, no Gemini run. Still shown as planned.
+- Control: the "Focus" layout (onyx, indigo, mint) went live Dec 29. /aurochs is still green, so the two sides no longer match.
+
+Seen on the live page (desktop 1440 and phone 390, headless Chrome):
+
+- The curve caption sits on the explainer box's border (desktop).
+- Phone: the explainer is squeezed into a thin column, section headings wrap word by word, and site board labels run together.
+- Recon, which is planned, sits beside Med Bay as an agent button on the hero mark.
+- The mark is a sequence of six curves (Hopf is one). Strands go to agents by rotation, so it carries no system meaning. It also appears on the home page and /projects.
+
+Henry's graphics and motion prompts (proposed, not yet approved):
+
+- Adopt: entrances ease out and exits run about 20% shorter; dropdowns 150–250 ms; list rows stagger 30 ms; buttons press to 0.97; popovers start at 0.95 and grow from their button; frequent actions animate less.
+- Adopt for the ship: reference views and a parts list with sizes and joints before any modeling; one website effect per page (candidate: exploded view on scroll).
+- Use sparingly: instancing, emissive glow for live systems, fog, color grading.
+- Leave out unless a measurement allows it: planar reflections, volumetric light, heavy PBR textures (Lighthouse mobile at least 90).
+
+- **Dec 30, Henry (interview Q3):** "A, for all": night watch, a calm working vessel with small machines and humor found by looking. And: build the rooms now, revisit and upgrade later.
+- **Built Dec 30** on the portfolio branch `feat/aurochs-ship` (not pushed): ADR-0028, `SHIP_PARTS.md`. Still open from the interview: Easter eggs, agent characters beyond Med Bay's drone, the Bridge (Control as the captain's view), sound.
+
 ## Notes for when the ship design resumes
 
 - Option C needs a no-WebGL fallback with the same meaning (the deck plan or the systems map can be it), labels that work as buttons, a still frame for reduced motion, and three.js loaded only on /aurochs after first paint. Budget: Lighthouse mobile at least 90.
