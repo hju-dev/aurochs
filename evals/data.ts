@@ -14,7 +14,8 @@ export function codeVersion(): string | null {
   return git('status', '--porcelain', '--', ...paths) ? null : git('rev-parse', ...paths.map((p) => `HEAD:${p}`)).replaceAll('\n', ' ')
 }
 
-export const GOLDEN = join(import.meta.dirname, 'golden')
+// GOLDEN_DIR points a second checkout at the one private copy, so a draw is never saved in two places.
+export const GOLDEN = process.env.GOLDEN_DIR ?? join(import.meta.dirname, 'golden')
 export const at = (...parts: string[]) => join(GOLDEN, ...parts)
 export const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'))
 export function save(path: string, content: string) {

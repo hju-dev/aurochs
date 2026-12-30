@@ -144,6 +144,7 @@ Six wins and no losses would happen by chance about 3 times in 100 (a two-sided 
 **Go/no-go check (added Dec 30, 2026, before any version ran on a real site).** The agent can win only if the scripts make mistakes on at least 6 of the 11 scored held-back sites, about 55%. So version 0, which is free, runs first.
 - After Henry approves the first 16 labels, draw 8 at random: 3 from segment A, 3 from segment B and 2 from segment C. They are tuning sites for good, so the later split must keep them there. The other 8 aren't scored.
 - Run version 0 on those 8 and on the planted faults. A site counts as wrong if version 0 misses a labeled issue or reports one that isn't there. Borderline speed is left out, as above.
+- What counts (written Dec 30, 2026, before the draw): only the issue codes decide whether a site is wrong. Platform and "worth pitching" are reported but don't count. Captures are checked for failed tools before the draw, without looking at findings. If a mistake still turns out to come from our capture (a timeout or a "too many requests" answer), recapture that site and score it again, whichever way it changes the count, and report both results.
 - **Wrong on 2 or fewer of the 8: stop.** Report that the agent is unlikely to be able to win on this checklist, and draft an ADR.
 - **Wrong on 3 or more: Henry decides.** Say first which mistakes an agent could fix with the tools it has, and which no version can.
 
@@ -161,6 +162,7 @@ If the scripts really did slip on 55% of sites, 2 or fewer of 8 would happen abo
 node evals/sheet.ts new                               # the empty labeling sheet
 node --env-file=.env evals/capture.ts                 # save the raw material (about 5 minutes or more)
 node evals/sheet.ts save                              # check and save finished labels
+node evals/go-no-go.ts                                # once 16 are saved: draws 8, scores version 0
 node evals/sheet.ts split                             # once, when all 24 are saved
 node --env-file=.env evals/run.ts tuning r1           # needs GEMINI_DAILY_LIMIT; repeat until 0 are left
 node evals/report.ts tuning-r1
