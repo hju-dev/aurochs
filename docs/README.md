@@ -35,6 +35,7 @@ Every doc here follows one rule: **replace judgment with evidence, and assumptio
 | File | What it's for |
 | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | C4 context and container diagrams |
+| [design/SHIP_DRESSING.md](design/SHIP_DRESSING.md) | How each room of the 3D ship gets its surfaces and parts, and the asset weight budget |
 | [adr/](adr/) | Fourteen decision records: what was chosen, why, and what it costs |
 | [THREAT_MODEL.md](THREAT_MODEL.md) | Data-flow diagram, STRIDE threats mapped to OWASP LLM Top 10 (2025) and ASVS 5.0, each traced to a safeguard; unmitigated threats flagged |
 | [PREMORTEM.md](PREMORTEM.md) | How this could fail, and the method for re-estimating the sprint from Henry's past builds |

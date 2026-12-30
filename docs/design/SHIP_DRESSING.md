@@ -22,7 +22,7 @@ Dec 31, 2026. Plan only; the live ship is unchanged. Henry chose **ship colors**
 
 ## Weight and speed
 
-- **The light set is 2.7 MB** (`public/assets/polyhaven/web/`, built by `scripts/build-ship-assets.py`), down from 43 MB in the first test. Med Bay looks the same with it at desktop size.
+- **The light set is 2.7 MB** (`public/assets/polyhaven/web/`, built by `scripts/build-ship-assets.py`), down from 43 MB in the first test. Med Bay looks nearly the same with it at desktop size. Two differences: the deck skirt uses the hull plate instead of tread plate, and the duct ridges are softer.
 - **Budget: under 4 MB** for the whole dressed ship; a test fails above that. The other rooms reuse the same maps and parts.
 - **Plain boxes first.** The ship shows at once as it does today, then swaps in the dressing when the files arrive. If they fail to load, the boxes stay.
 - **Fewer draw calls.** Med Bay is built from dozens of separate meshes. Before more rooms, merge the still ones by material with `mergeGeometries` from three itself.
@@ -36,4 +36,4 @@ Dec 31, 2026. Plan only; the live ship is unchanged. Henry chose **ship colors**
 
 ## Open decision
 
-The portfolio branch still holds the full 56 MB of source files in its history. **Before it is first pushed**, rebuild the branch with only the light set, or the large files stay in the repo for good. This removes the texture-color option from the style test. It needs Henry's OK.
+The portfolio branch holds the full 56 MB of source files, in its history and in `public/`, so merging it would also serve them publicly. **Before anything is pushed**, make a new branch from `feat/aurochs-ship` with only the light set, its build script, the loader, its tests, the asset index and the style test. Remove the full-set exports (`ENVIRONMENTS`, `SURFACES`, `KITS`), their tests and the texture-color option there, or the build and tests break. Keep `feat/polyhaven-assets` locally as the archive. It needs Henry's OK.
