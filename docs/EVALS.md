@@ -141,6 +141,14 @@ Because `slow_mobile` labels come from the same PageSpeed runs the tools read, t
 
 Six wins and no losses would happen by chance about 3 times in 100 (a two-sided sign test). If the scripts make mistakes on fewer than 6 held-back sites, B can't reach the bar, and the report must say so.
 
+**Go/no-go check (added Dec 30, 2026, before any version ran on a real site).** The agent can win only if the scripts make mistakes on at least 6 of the 11 scored held-back sites, about 55%. So version 0, which is free, runs first.
+- After Henry approves the first 16 labels, draw 8 at random: 3 from segment A, 3 from segment B and 2 from segment C. They are tuning sites for good, so the later split must keep them there. The other 8 aren't scored.
+- Run version 0 on those 8 and on the planted faults. A site counts as wrong if version 0 misses a labeled issue or reports one that isn't there. Borderline speed is left out, as above.
+- **Wrong on 2 or fewer of the 8: stop.** Report that the agent is unlikely to be able to win on this checklist, and draft an ADR.
+- **Wrong on 3 or more: Henry decides.** Say first which mistakes an agent could fix with the tools it has, and which no version can.
+
+If the scripts really did slip on 55% of sites, 2 or fewer of 8 would happen about 9% of the time, so stopping has roughly that chance of being the wrong call. No Gemini calls, no new sites and no new issue codes until this is decided.
+
 **Planted faults** (`evals/planted.ts`): made-up sites with one fault each, two for `https_problem`, plus a clean site, an injection site and a robots.txt site. Report found, missed and invented. The slow site's PageSpeed answer is written by hand.
 
 **Privacy.** Raw captures are saved untouched in `evals/golden/captures/`, which is git-ignored. This changes section 1, which said fixtures are scrubbed: the scrub now happens in the tools, before anything reaches Gemini. CI can therefore run only the planted sites.
