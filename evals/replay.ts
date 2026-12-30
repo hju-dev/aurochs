@@ -2,7 +2,7 @@
 // for another domain is still blocked. Anything that was never saved is an error that says "not captured".
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Net, Reply } from '../agents/lead-scout/fetch.ts'
+import { BlockedError, type Net, type Reply } from '../agents/lead-scout/fetch.ts'
 import { type Certificate, createLiveSource } from '../agents/lead-scout/source.ts'
 import { performanceScore } from '../agents/lead-scout/tools.ts'
 import { SLOW_BELOW } from '../agents/lead-scout/evidence.ts'
@@ -42,6 +42,11 @@ export function saveCapture(id: string, capture: Omit<Capture, 'exchanges'>, see
   })
   saveJson(join(captureDir(id), 'capture.json'), { ...capture, exchanges })
 }
+
+// A robots.txt that says no is a result worth saving. One that couldn't be read also blocks the page, but that's a
+// failed visit: saving it would record a slow connection as the site's own answer.
+export const refusedByRobots = (err: unknown, files: Record<string, string | null>) =>
+  err instanceof BlockedError && err.code === 'robots' && Object.values(files).every((txt) => txt !== null)
 
 export const isCaptured = (id: string, url: string) => {
   const file = join(captureDir(id), 'capture.json')

@@ -5,13 +5,13 @@
 // Prints ids and counts only.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { BlockedError, liveNet } from '../agents/lead-scout/fetch.ts'
+import { liveNet } from '../agents/lead-scout/fetch.ts'
 import { internalLinks } from '../agents/lead-scout/page.ts'
 import { pickPages } from '../agents/lead-scout/pages.ts'
 import { type Certificate, createLiveSource, rawPageSpeed, readCertificate } from '../agents/lead-scout/source.ts'
 import { LINKS_CHECKED, performanceScore } from '../agents/lead-scout/tools.ts'
 import { loadSheet, saveJson } from './data.ts'
-import { PSI_RUNS, captureDir, isCaptured, pageSpeedFiles, recordingNet, saveCapture } from './replay.ts'
+import { PSI_RUNS, captureDir, isCaptured, pageSpeedFiles, recordingNet, refusedByRobots, saveCapture } from './replay.ts'
 
 const PAGES = 10
 const MAX_LINKS = 150 // per site, across all its pages
@@ -44,7 +44,7 @@ async function capture(id: string, site: string) {
   } catch (err) {
     certificate = { failed: (err as { code?: string }).code ?? (err as Error).message }
   }
-  const { source } = createLiveSource(url, { certificate: async () => { throw new Error('unused') }, pageSpeedRuns: async () => [] }, net)
+  const { source, robotsFiles } = createLiveSource(url, { certificate: async () => { throw new Error('unused') }, pageSpeedRuns: async () => [] }, net)
   let pages = 0
   try {
     const home = await source.page(url)
@@ -58,7 +58,7 @@ async function capture(id: string, site: string) {
     for (let i = 0; i < links.length; i += 3) await Promise.all(links.slice(i, i + 3).map(source.link))
   } catch (err) {
     // A robots.txt refusal is a real result. Anything else would freeze a bad capture, so nothing is saved.
-    const refused = err instanceof BlockedError && err.code === 'robots'
+    const refused = refusedByRobots(err, await robotsFiles())
     console.log(`${id}: the home page could not be read (${(err as Error).message})${refused ? '' : '. Nothing saved: check the address and try again'}`)
     if (!refused) return
   }
@@ -66,7 +66,8 @@ async function capture(id: string, site: string) {
   const bare = new URL(url).hostname.replace(/^www\./, '')
   for (const origin of [`https://${bare}`, `https://www.${bare}`, `http://${bare}`, `http://www.${bare}`]) await source.link(`${origin}/`)
   saveCapture(id, { url, captured_at: new Date().toISOString(), certificate }, seen)
-  console.log(`${id}: ${pages} pages, ${seen.size} answers saved`)
+  const failed = [...seen.values()].filter(({ reply }) => 'error' in reply).length
+  console.log(`${id}: ${pages} pages, ${seen.size} answers saved, ${failed} of them failed requests`)
 }
 
 const waiting = sites.filter((s) => !isCaptured(s.id, s.url))
