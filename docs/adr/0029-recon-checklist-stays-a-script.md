@@ -13,3 +13,5 @@ Dec 30, 2026. **Status: accepted** by Henry on Dec 31, 2026 (drafted by Claude).
 **What this doesn't show.** It doesn't show that agents are bad at auditing sites. The six codes are yes-or-no checks, which suit a script. Claude wrote the rules and drafted the labels, and Henry approved them, so the script and the labels may share blind spots. Eight sites is a small sample: the script's true error rate could be as high as about 47%. A blind review by an outside developer is still pending, and could show that the checklist misses what owners would pay for. That would be a new question with its own test.
 
 **Rejected.** Running all three versions anyway (little chance of a clear win). Adding harder sites or codes now (that would be tuning until the agent wins).
+
+**Note, Dec 31, 2026.** Henry closed the test without the outside developer's review, so that check was never done. The labels have been reviewed only by Henry, and there is no agreement score. The decision stands, with that limit.
