@@ -1,6 +1,6 @@
 # Recon 2.0: spec
 
-**Status:** Slice 1 is done (Dec 31, 2026): the template beat Gemini, so slices 2 and 3 use the template and make no Gemini call ([ADR-0032](../adr/0032-recon-drafts-from-a-template.md)). Where the text below mentions a Gemini draft, read "template". Slice 2 is built and tested, and waits for migration 013 on production. Decision: [ADR-0030](../adr/0030-recon-is-a-script-plus-one-gemini-call.md). Test: [EVALS.md](../EVALS.md), section 8.
+**Status:** Slice 1 is done (Dec 31, 2026): the template beat Gemini, so slices 2 and 3 use the template and make no Gemini call ([ADR-0032](../adr/0032-recon-drafts-from-a-template.md)). Where the text below mentions a Gemini draft, read "template". Slice 2 is live (Dec 31). Decision: [ADR-0030](../adr/0030-recon-is-a-script-plus-one-gemini-call.md). Test: [EVALS.md](../EVALS.md), section 8.
 
 ## Goal
 
