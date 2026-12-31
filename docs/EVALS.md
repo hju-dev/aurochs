@@ -167,3 +167,48 @@ node evals/sheet.ts split                             # once, when all 24 are sa
 node --env-file=.env evals/run.ts tuning r1           # needs GEMINI_DAILY_LIMIT; repeat until 0 are left
 node evals/report.ts tuning-r1
 ```
+
+## 8 · Recon 2.0, slice 1: does Gemini beat a template? (added Dec 31, 2026)
+
+Written before any draft was made. Recon is now a script plus one Gemini call (ADR-0030, `docs/design/RECON_SPEC.md`), so the agent-only rows in section 3 (off-list actions, the step cap) have nothing to measure. **No threshold is lowered,** and passing this section doesn't open the full gate.
+
+**Sites.** The 9 saved sites where code finds a problem. A tenth has a phone problem the tools can't see. This uses some of the 8 sites that section 7 left unscored, but only as material for drafts. It doesn't reopen that test.
+
+**The two drafts.** Both start from the same facts, fix and scope. One is a fill-in template with no AI, the other is one Gemini call. The buyer requests are made up. Nothing is ever sent, because those owners asked for nothing.
+
+**Scoring.** Henry scores all 18 drafts on the four criteria in section 2 and says which of each pair he would rather send. The page doesn't say which draft is which, and the order is random.
+
+**The rule.**
+- **Gemini** if all of these hold: none of its 9 drafts fails the code checks after one retry, its mean score is at least 3.5, none scores 1 on Accurate or Problem-first, and Henry prefers it on at least 7 of the 9 sites. A tie doesn't count as preferred.
+- **Template** if Gemini misses any of those and the template meets the same two score thresholds.
+- **Neither:** stop and rethink.
+
+The prompt is tried out on the planted sites first. The saved sites get at most two rounds, `r1` and `r2`.
+
+**Changed after the `r1` drafts were made and before any were scored:** the template said what "done" looks like as if it were already true. Its wording was corrected. Gemini's drafts weren't touched.
+
+**Limits.** Seven of 9 is a practical bar, not proof: with no real preference, 7 or more would happen about 9% of the time. The template always has the same shape, so Henry may work out which draft is which. Code catches wrong numbers, platforms, prices and promises, but not every false sentence, so Accurate still depends on Henry. No outside developer has judged the drafts.
+
+**Result (`r1`, Dec 31, 2026): template.** Henry scored all 18 drafts blind.
+
+| | Gemini | Template |
+| --- | --- | --- |
+| Mean score | 4.69 | 4.58 |
+| Accurate | 5.00 | 4.78 |
+| Specific | 4.56 | 4.11 |
+| Tone | 4.22 | 4.44 |
+| Problem first | 5.00 | 5.00 |
+| Scores of 1 on Accurate or Problem first | 0 | 0 |
+| Drafts that failed the code checks | 0 | not applicable |
+| Sites where Henry preferred it (2 ties) | 3 | 4 |
+
+Gemini met every condition except the 7 of 9. Read again after scoring, one Gemini draft asked about a login that isn't in the evidence and one garbled the buyer's request. Both had scored 5 on Accurate, so the Accurate row flatters Gemini. The scores stand as given. No second round is planned ([ADR-0032](adr/0032-recon-drafts-from-a-template.md)). Only Henry has judged these drafts.
+
+**Changed on the way (section 7's rule for `no_contact_path`).** A home page sent with under 100 characters of text is filled in later by JavaScript, which the tools don't run. It now gives "not checked" instead of a finding. This fixes the one mistake in the go/no-go check; that result stands as recorded.
+
+```bash
+node --env-file=.env evals/drafts.ts make planted     # try the prompt on made-up sites
+node --env-file=.env evals/drafts.ts make r1          # the 9 saved sites, from committed code
+node evals/drafts.ts page r1                          # the scoring page
+node evals/drafts.ts score r1 scores.txt              # the result
+```
