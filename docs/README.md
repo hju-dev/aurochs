@@ -9,6 +9,7 @@ Every doc here follows one rule: **replace judgment with evidence, and assumptio
 | File | What it's for | Who reads it |
 | --- | --- | --- |
 | [PROJECT_BRIEF.md](PROJECT_BRIEF.md) | One-file orientation for any coding agent: the ship names, both repos, the data flow, the stack and the rules that must not break | Coding agents |
+| [design/RECON_SPEC.md](design/RECON_SPEC.md) | Recon 2.0: a script and a fill-in template, built in three slices | Henry, Claude Code |
 | [design/EXPERIENCE_DISCOVERY.md](design/EXPERIENCE_DISCOVERY.md) | The /aurochs and Control redesign: the ship register (what is live, partial or planned), Henry's decisions and the open questions | Henry, design sessions |
 | [agents/](agents/) | Setup for the engineering skills (to-tickets, triage, to-spec, domain-modeling): where issues live, the triage labels, and how to read the glossary and ADRs | Coding agents |
 | [HANDOFF.md](HANDOFF.md) | Where the last session stopped, what's next, and the gotchas. Read first; rewritten at the end of every session | Claude Code, Henry |
@@ -100,5 +101,7 @@ Every doc here follows one rule: **replace judgment with evidence, and assumptio
 | [0025](adr/0025-stale-and-alert-after-24-hours.md) | The /aurochs stale badge and the heartbeat alert fire after 24 hours, not 12 (supersedes part of ADR-0017) | Accepted |
 | [0027](adr/0027-score-findings-expire.md) | A score finding expires when the score recovers, through one narrow database function | Accepted |
 | [0029](adr/0029-recon-checklist-stays-a-script.md) | The six-code checklist is checked by a script, not an agent | Accepted |
+| [0030](adr/0030-recon-is-a-script-plus-one-gemini-call.md) | Recon is a script plus one Gemini call that words the proposal | Accepted; Gemini call replaced by 0032 |
 | [0031](adr/0031-med-bay-says-when-it-is-running.md) | Med Bay marks itself running in the published snapshot when a run starts | Accepted |
+| [0032](adr/0032-recon-drafts-from-a-template.md) | Recon drafts proposals from a template; the Gemini call lost the blind test | Accepted |
 | [0026](adr/0026-control-remembers-problems.md) | Control stores problems and their history; only the source can say one is fixed | Accepted |

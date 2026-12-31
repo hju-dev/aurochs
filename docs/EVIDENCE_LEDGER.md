@@ -32,7 +32,7 @@ Last updated: November 4, 2026.
 | 22 | Employers value WebGL showpieces and Studio's design gates | No posting in the sample asks for them | Assumption (freelance goal only) → recruiter conversations |
 | 23 | A project gets a self-taught dev interviews in Bangkok | Not yet asked | Testing (3 recruiter conversations) |
 | 24 | Small businesses notice and care about broken sites | Not yet asked | Testing (3–5 business conversations) |
-| 25 | Lead Scout's drafts are accurate enough to approve | No data yet | Testing (eval gate, EVALS.md) |
+| 25 | Lead Scout's drafts are accurate enough to approve | Slice 1 (Dec 31): 9 template drafts averaged 4.58 of 5, scored by Henry alone | Testing (eval gate, EVALS.md) |
 | 26 | The AI grader agrees with Henry | No data yet | Testing (calibration, κ ≥ 0.6) |
 | 27 | Stage A fits in the first week | Judgment estimate only | Assumption → recalibrate from past builds (PREMORTEM Part 2) |
 | 28 | The public role can't read private data | Phase 1 check on the Neon dev branch, Nov 4, 2026: `lab_public` refused on every table, both public views answer (`tests/db/roles.test.ts`) | Verified for the database; API half Testing (Phase 3 leak test) |
