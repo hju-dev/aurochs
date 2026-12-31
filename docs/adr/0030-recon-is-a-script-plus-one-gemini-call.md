@@ -1,6 +1,6 @@
 # ADR-0030: Recon is a script plus one Gemini call
 
-Dec 31, 2026. **Status: accepted** (Henry approved slice 1 of the plan). It narrows ADR-0001 (the hand-written agent loop) and replaces the agent described in PRD F2. ADR-0012 (sites a buyer shared, no cold email) is unchanged.
+Dec 31, 2026. **Status: accepted** (Henry approved slice 1 of the plan). **The Gemini call was replaced the same day by [ADR-0032](0032-recon-drafts-from-a-template.md):** the template won the test. It narrows ADR-0001 (the hand-written agent loop) and replaces the agent described in PRD F2. ADR-0012 (sites a buyer shared, no cold email) is unchanged.
 
 **Why.** ADR-0029 found that a script handles the six checks. The unproven part is the proposal, which is what helps win work.
 

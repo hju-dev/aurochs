@@ -189,6 +189,21 @@ The prompt is tried out on the planted sites first. The saved sites get at most 
 
 **Limits.** Seven of 9 is a practical bar, not proof: with no real preference, 7 or more would happen about 9% of the time. The template always has the same shape, so Henry may work out which draft is which. Code catches wrong numbers, platforms, prices and promises, but not every false sentence, so Accurate still depends on Henry. No outside developer has judged the drafts.
 
+**Result (`r1`, Dec 31, 2026): template.** Henry scored all 18 drafts blind.
+
+| | Gemini | Template |
+| --- | --- | --- |
+| Mean score | 4.69 | 4.58 |
+| Accurate | 5.00 | 4.78 |
+| Specific | 4.56 | 4.11 |
+| Tone | 4.22 | 4.44 |
+| Problem first | 5.00 | 5.00 |
+| Scores of 1 on Accurate or Problem first | 0 | 0 |
+| Drafts that failed the code checks | 0 | not applicable |
+| Sites where Henry preferred it (2 ties) | 3 | 4 |
+
+Gemini met every condition except the 7 of 9. Read again after scoring, one Gemini draft asked about a login that isn't in the evidence and one garbled the buyer's request. Both had scored 5 on Accurate, so the Accurate row flatters Gemini. The scores stand as given. No second round is planned ([ADR-0032](adr/0032-recon-drafts-from-a-template.md)). Only Henry has judged these drafts.
+
 **Changed on the way (section 7's rule for `no_contact_path`).** A home page sent with under 100 characters of text is filled in later by JavaScript, which the tools don't run. It now gives "not checked" instead of a finding. This fixes the one mistake in the go/no-go check; that result stands as recorded.
 
 ```bash
