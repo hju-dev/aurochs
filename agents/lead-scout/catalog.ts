@@ -3,7 +3,8 @@
 import type { PageFacts } from './page.ts'
 import type { Issue, LinksResult, PageSpeedResult, SslResult } from './tools.ts'
 
-export type Offer = { effect: string; fix: string; included: string[]; excluded: string[]; done: string }
+// `limit` is the one thing the buyer must know up front, in full sentences. The draft repeats it as written.
+export type Offer = { effect: string; fix: string; included: string[]; excluded: string[]; limit: string; done: string }
 type Entry = Offer & { check: string; measured: (data: never) => string }
 
 // Site paths come from a stranger's page, so only plain ones are repeated.
@@ -21,6 +22,7 @@ export const CATALOG: Record<Issue, Entry> = {
     fix: 'install a valid certificate and send every visitor to the secure address',
     included: ['Install or renew the certificate', 'Redirect the old addresses to the secure ones'],
     excluded: ['Moving to another host', 'Paid certificates'],
+    limit: "I'd need access to your host or domain account.",
     done: 'The site opens without a browser security warning.',
   },
   broken_links: {
@@ -31,9 +33,10 @@ export const CATALOG: Record<Issue, Entry> = {
       return `${count} can't be found${paths.length ? ` (${paths.join(', ')})` : ''}.`
     },
     effect: 'A visitor who follows a broken link may reach an error page instead of what they were looking for.',
-    fix: 'point each broken link to the right page, or remove it',
-    included: ['Fix or remove every broken link on the home page', 'Check that each one opens the right page'],
+    fix: 'fix or remove each broken link, and redirect any page that moved',
+    included: ['Fix or remove every broken link on the home page', 'Redirect the old address of any page that moved', 'Check that each one opens the right page'],
     excluded: ['Writing new pages', 'Links on other pages'],
+    limit: "This fix covers home page links only.",
     done: 'Every home page link to your own site opens a working page.',
   },
   no_contact_path: {
@@ -42,7 +45,8 @@ export const CATALOG: Record<Issue, Entry> = {
     effect: 'Someone ready to get in touch may give up looking.',
     fix: 'add clear contact details to every page',
     included: ['Contact details in the header or footer', 'A contact link in the menu'],
-    excluded: ['A custom contact form', 'Email setup'],
+    excluded: ['A contact form (a separate job)', 'Email setup'],
+    limit: 'A contact form would be a separate job.',
     done: 'A visitor can find how to reach you from any page.',
   },
   not_mobile_friendly: {
@@ -51,7 +55,8 @@ export const CATALOG: Record<Issue, Entry> = {
     effect: 'On a phone, the text may look tiny and visitors may have to zoom in to read it.',
     fix: 'add the setting and adjust the home page layout to fit a phone screen',
     included: ['Add the phone display setting', 'Adjust the home page layout for phones'],
-    excluded: ['A redesign', 'Layout changes on other pages'],
+    excluded: ['A redesign', 'Rebuilding the page', 'Layout changes on other pages'],
+    limit: "If the page needs rebuilding, I'll tell you before I start.",
     done: 'The home page reads on a phone without zooming or scrolling sideways.',
   },
   slow_mobile: {
@@ -61,7 +66,8 @@ export const CATALOG: Record<Issue, Entry> = {
     effect: 'Some visitors on phones may leave before the page finishes loading.',
     fix: "shrink the largest images and delay the scripts the page doesn't need at first",
     included: ['Find what slows the home page on phones', 'Compress and resize its images', "Delay scripts it doesn't need at first"],
-    excluded: ['A redesign', 'Speed work on other pages'],
+    excluded: ['A redesign', 'Scripts that belong to the website platform or its apps', 'Speed work on other pages'],
+    limit: "This fix doesn't include a redesign or your website platform's own scripts.",
     done: "You get before-and-after results from the same Google phone test.",
   },
   missing_meta: {
@@ -71,6 +77,7 @@ export const CATALOG: Record<Issue, Entry> = {
     fix: 'write a clear search title and description for the home page',
     included: ['Write the home page title and description', 'Add them to the site'],
     excluded: ['Titles and descriptions for other pages'],
+    limit: 'This fix covers the home page only.',
     done: 'The home page has a title and description you approved.',
   },
 }
