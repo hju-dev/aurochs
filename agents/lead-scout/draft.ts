@@ -68,8 +68,9 @@ export function templateDraft({ request, problems }: Brief): string {
   if (!first) throw new Error('nothing to propose')
   return [
     `${first.measured} ${first.effect}`,
-    `You asked for ${request}. While I work on that, I can ${first.fix}. It's done when ${first.done[0]!.toLowerCase()}${first.done.slice(1)}`,
-    ...rest.map((p) => `${p.measured} I can ${p.fix} too.`),
+    `You asked for ${request}. While I work on that, I can ${first.fix}. It's done when ${first.done[0]!.toLowerCase()}${first.done.slice(1)} ${first.limit}`,
+    // Only the first problem gets its full scope, or a draft with three would run past the word limit.
+    ...(rest.length ? [`${rest.map((p) => p.measured).join(' ')} I can fix ${rest.length === 1 ? 'that' : 'these'} too, once we agree what ${rest.length === 1 ? 'it' : 'each one'} covers.`] : []),
     'Would you like me to start there?',
   ].join('\n\n')
 }
@@ -121,7 +122,7 @@ export async function writeDraft(brief: Brief, generate: Generate): Promise<Draf
   const given = {
     buyer_asked_for: brief.request,
     platform: brief.platform,
-    problems: brief.problems.map(({ issue: _i, result_id: _r, field: _f, ...p }) => p),
+    problems: brief.problems.map(({ issue: _i, result_id: _r, field: _f, limit: _l, ...p }) => p),
   }
   const contents = [{ role: 'user', parts: [{ text: JSON.stringify(given) }] }]
   while (attempts.length < 2) {

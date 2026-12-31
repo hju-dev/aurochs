@@ -54,11 +54,33 @@ describe('problems and the template', () => {
     const draft = templateDraft(brief)
     expect(draftProblems({ draft, problem_ids: ['p1'] }, brief)).toEqual([])
     expect(draft.startsWith(brief.problems[0]!.measured)).toBe(true)
+    expect(draft).toContain(CATALOG[fault].limit)
   })
   test('at most 3 problems, the most serious first', async () => {
     const results = withSpeed(await audit('broken-link'), [20, 21, 22, 23, 24], 22).map((r) =>
       r.tool === 'check_ssl' ? { ...r, ok: true, data: { https: true, valid: false, error: 'EXPIRED', days_left: -1 } } : r.tool === 'fetch_page' && r.ok ? { ...r, data: { ...r.data, meta_description: '' } } : r) as ToolResult[]
     expect(problemsFor(results).map((p) => p.issue)).toEqual(['https_problem', 'broken_links', 'slow_mobile'])
+  })
+  test('every mix of 3 problems makes a template draft that passes every check', () => {
+    const data: Record<string, unknown> = {
+      https_problem: { https: true },
+      broken_links: { broken: ['/one', '/two', '/three'].map((p) => ({ url: `https://x.example${p}`, status: 404 })) },
+      slow_mobile: { median_performance: 22, main_content_seconds: 12.3 },
+      missing_meta: {},
+    }
+    // Catalog order, because the first problem is the one written out in full.
+    const all = (Object.keys(CATALOG) as (typeof ISSUES)[number][]).map((issue) => {
+      const { measured, check: _, ...offer } = CATALOG[issue]
+      return { id: issue, issue, result_id: 'e1', field: 'x', measured: measured(data[issue] as never), ...offer }
+    })
+    const mixes = all.flatMap((a, i) => all.slice(i + 1).flatMap((b, j) => all.slice(i + j + 2).map((c) => [a, b, c])))
+    expect(mixes).toHaveLength(20)
+    for (const problems of mixes) {
+      const brief = { request: REQUEST, platform: 'other', problems }
+      const draft = templateDraft(brief)
+      expect(draftProblems({ draft, problem_ids: problems.map((p) => p.id) }, brief)).toEqual([])
+      expect(draft).toContain(problems[0]!.limit)
+    }
   })
   test('the catalog covers every issue, and each effect is only a possibility', () => {
     expect(Object.keys(CATALOG).sort()).toEqual([...ISSUES].sort())

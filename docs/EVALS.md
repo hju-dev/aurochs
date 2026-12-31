@@ -204,6 +204,8 @@ The prompt is tried out on the planted sites first. The saved sites get at most 
 
 Gemini met every condition except the 7 of 9. Read again after scoring, one Gemini draft asked about a login that isn't in the evidence and one garbled the buyer's request. Both had scored 5 on Accurate, so the Accurate row flatters Gemini. The scores stand as given. No second round is planned ([ADR-0032](adr/0032-recon-drafts-from-a-template.md)). Only Henry has judged these drafts.
 
+**The template changed after this result (Dec 31, 2026, Henry's OK).** Henry checked the catalog against his past work. The template now says what the main fix leaves out or needs, the broken link fix includes redirects, and extra problems get one short line instead of a full fix each. That last change keeps a draft with three problems within 150 words when the buyer's request is short; some went over before. The scores above are for the old wording, and the new wording hasn't been scored. To repeat `r1` as it was, use commit `4d6ec04`.
+
 **Changed on the way (section 7's rule for `no_contact_path`).** A home page sent with under 100 characters of text is filled in later by JavaScript, which the tools don't run. It now gives "not checked" instead of a finding. This fixes the one mistake in the go/no-go check; that result stands as recorded.
 
 ```bash
