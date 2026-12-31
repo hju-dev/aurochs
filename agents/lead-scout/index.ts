@@ -1,5 +1,6 @@
 // Recon: checks one site a buyer shared and puts a proposal draft in the Airlock. Henry starts it on his computer.
-//   node --env-file=.env agents/lead-scout/index.ts <site address> "<anonymous label>" "<what the buyer asked for>"
+//   node --env-file=.env --env-file=.env.prod agents/lead-scout/index.ts <site address> "<anonymous label>" "<what the buyer asked for>"
+// With .env alone the draft goes to the development database, not to Control.
 // Takes about 6 minutes, because the speed test runs 5 times a minute apart. Prints ids and counts only.
 import { randomUUID } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'

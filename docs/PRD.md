@@ -410,7 +410,7 @@ RLS is on for every table, in line with your habit. Each role gets its own conne
 - **Evaluations and prompt versions:** kept indefinitely. They're small, and they are the quality history.
 - **Client reports:** 2 years, as a record of what you told each client.
 - **Rejected leads:** deleted after 30 days. Leads with no outcome after 6 months are deleted too. These are real businesses that never agreed to be in your database, so keep the minimum.
-- A daily cleanup job handles this, running as the admin role inside the Med Bay workflow.
+- Med Bay's daily audit handles this. Leads are deleted by `lab.purge_recon_drafts()` (migration 013), a database function the agent role may call but that deletes only what is past its date. The other rules aren't built yet.
 
 ## Implementation plan
 

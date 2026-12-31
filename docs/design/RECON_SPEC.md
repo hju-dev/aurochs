@@ -57,7 +57,7 @@ So "top 3 problems" would usually be empty, and asking Gemini for three would pu
 
 **As built (Dec 31):**
 - One private table, `lab.recon_drafts` (migration 013), holds the lead and its draft in one row, so one deletion removes everything. The PRD sketched separate tables.
-- Henry runs `node --env-file=.env agents/lead-scout/index.ts <site address> "<label>" "<what the buyer asked for>"`. It takes about 6 minutes, because it keeps the tested 5 speed runs a minute apart.
+- Henry runs `node --env-file=.env --env-file=.env.prod agents/lead-scout/index.ts <site address> "<label>" "<what the buyer asked for>"`. With `.env` alone the draft goes to the development database and never reaches Control. It takes about 6 minutes, because it keeps the tested 5 speed runs a minute apart.
 - A site with no provable problem, or a draft that fails the code checks, saves nothing.
 - `pitches_enabled` can only be changed by a new migration. No role the apps use can write it. Copy and export buttons aren't built, since they would be locked.
 - Med Bay's daily audit deletes old leads, because the database is already awake then.
