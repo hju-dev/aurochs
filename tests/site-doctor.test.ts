@@ -1,6 +1,7 @@
 // Med Bay's hourly run with a fake database and network (Phase 2 done checks).
 import { spawnSync } from 'node:child_process'
 import { describe, expect, test, vi } from 'vitest'
+import { patchStatus } from '../agents/site-doctor/announce.ts'
 import { type Deps, runSiteDoctor } from '../agents/site-doctor/run.ts'
 import { type Site, checkSite, checkTarget, publicSummary } from '../agents/site-doctor/uptime.ts'
 
@@ -15,6 +16,7 @@ function fakeDeps(overrides: Partial<Deps> = {}) {
   const lines: string[] = []
   const saved: Parameters<Deps['save']>[] = []
   const published: string[] = []
+  const order: string[] = []
   const deps: Deps = {
     runId: 'gh-1-1',
     now,
@@ -22,13 +24,15 @@ function fakeDeps(overrides: Partial<Deps> = {}) {
     loadLastStatus: async () => ({}),
     save: async (...args) => void saved.push(args),
     loadPublicState: async () => ({ agents: [{ agent_id: 'site-doctor', name: 'Med Bay', public_summary: 'Checked 2 sites: all up' }] }),
-    publishSnapshot: async (json) => void published.push(json),
+    publishSnapshot: async (json) => void (published.push(json), order.push('publish')),
+    markRunning: async () => void order.push('running'),
+    clearRunning: async () => void order.push('cleared'),
     fetch: async () => ({ ok: true }),
     sleep: noWait,
     log: (line) => void lines.push(line),
     ...overrides,
   }
-  return { deps, lines, saved, published }
+  return { deps, lines, saved, published, order }
 }
 
 describe('check target (S43)', () => {
@@ -109,6 +113,35 @@ describe('a run', () => {
     await expect(runSiteDoctor(deps)).rejects.toThrow('exceeded the quota')
     expect(save).toHaveBeenCalledTimes(1)
     expect(published).toEqual([])
+  })
+})
+
+describe('the running status (ADR-0031)', () => {
+  test('is marked before a site is checked, and the finished run is published last', async () => {
+    const { deps, order } = fakeDeps()
+    await runSiteDoctor({ ...deps, fetch: async () => (order.push('check'), { ok: true }) })
+    expect(order).toEqual(['running', 'check', 'check', 'publish'])
+  })
+
+  test('is taken back when the run fails, and the run keeps its own error', async () => {
+    const { deps, order, lines } = fakeDeps({ save: async () => Promise.reject(new Error('save failed')), clearRunning: async () => Promise.reject(new Error('Upstash returned 500')) })
+    await expect(runSiteDoctor(deps)).rejects.toThrow('save failed')
+    expect(order).toEqual(['running'])
+    expect(lines).toEqual(["Run gh-1-1: couldn't update the running status"])
+  })
+
+  test('never stops a run when it cannot be set', async () => {
+    const { deps, published } = fakeDeps({ markRunning: async () => Promise.reject(new Error('Upstash returned 500')) })
+    await runSiteDoctor(deps)
+    expect(published).toHaveLength(1)
+  })
+
+  test('changes only Med Bay\'s status, and nothing when there is no snapshot', () => {
+    const snapshot = { generated_at: 'then', agents: [{ agent_id: 'site-doctor', last_status: 'succeeded', last_run_at: 'then' }] }
+    expect(JSON.parse(patchStatus(JSON.stringify(snapshot), 'running')!)).toEqual({ ...snapshot, agents: [{ ...snapshot.agents[0], last_status: 'running' }] })
+    expect(patchStatus(JSON.stringify(snapshot), 'succeeded', 'running')).toBeNull()
+    expect(patchStatus(null, 'running')).toBeNull()
+    expect(patchStatus('not json', 'running')).toBeNull()
   })
 })
 

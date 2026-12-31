@@ -119,6 +119,8 @@ function fakeAudit(overrides: Partial<AuditDeps> = {}) {
     save: async (...args) => void saved.push(args),
     loadPublicState: async () => ({ agents: [] }),
     publishSnapshot: async () => {},
+    markRunning: async () => {},
+    clearRunning: async () => {},
     log: (line) => void lines.push(line),
     ...overrides,
   }
@@ -126,6 +128,17 @@ function fakeAudit(overrides: Partial<AuditDeps> = {}) {
 }
 
 describe('an audit run', () => {
+  test('is marked as running while it works, and unmarked when it fails (ADR-0031)', async () => {
+    const order: string[] = []
+    const { deps } = fakeAudit({
+      markRunning: async () => void order.push('running'),
+      clearRunning: async () => void order.push('cleared'),
+      save: async () => (order.push('save'), Promise.reject(new Error('save failed'))),
+    })
+    await expect(runAudit(deps)).rejects.toThrow('save failed')
+    expect(order).toEqual(['running', 'save', 'cleared'])
+  })
+
   test('saves one row per site with scores, SSL days and broken links', async () => {
     const { deps, saved } = fakeAudit({ brokenLinks: async () => ['https://seeded-private-bakery.example/menu'] })
     await runAudit(deps)

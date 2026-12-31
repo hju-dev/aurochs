@@ -4,6 +4,7 @@
 import { identifyingWords, safePublicText } from '../../lib/public-text.ts'
 import { type PublicState, buildSnapshot } from '../../lib/snapshot.ts'
 import { type Recovery, recovery } from '../../lib/score-drop.ts'
+import { type Announce, whileRunning } from './announce.ts'
 import { type Scores, brokenLinks as checkLinks, daysUntil, extractLinks, pageSpeedFailure } from './audit-checks.ts'
 import { type Finding, scoreDrop } from './findings.ts'
 import type { RunRecord } from './run.ts'
@@ -27,8 +28,7 @@ export type AuditRow = {
   raw_report: { pagespeed_error: string } | null // private: why there is no score
 }
 
-export type AuditDeps = {
-  runId: string
+export type AuditDeps = Announce & {
   now: () => Date
   loadSites: () => Promise<AuditSite[]>
   // Earlier daily performance scores per site, one per day before today, oldest first (up to 5 days).
@@ -41,7 +41,6 @@ export type AuditDeps = {
   save: (run: RunRecord, rows: AuditRow[], findings: Finding[], recoveries: Recovery[]) => Promise<number | void>
   loadPublicState: () => Promise<PublicState>
   publishSnapshot: (json: string) => Promise<void>
-  log: (line: string) => void
 }
 
 async function orNull<T>(work: () => Promise<T>): Promise<T | null> {
@@ -52,7 +51,9 @@ async function orNull<T>(work: () => Promise<T>): Promise<T | null> {
   }
 }
 
-export async function runAudit(deps: AuditDeps) {
+export const runAudit = (deps: AuditDeps) => whileRunning(deps, () => auditAndSave(deps))
+
+async function auditAndSave(deps: AuditDeps) {
   const startedAt = deps.now()
   const sites = await deps.loadSites()
   const history = await deps.loadPerfHistory()

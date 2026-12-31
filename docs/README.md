@@ -100,4 +100,5 @@ Every doc here follows one rule: **replace judgment with evidence, and assumptio
 | [0025](adr/0025-stale-and-alert-after-24-hours.md) | The /aurochs stale badge and the heartbeat alert fire after 24 hours, not 12 (supersedes part of ADR-0017) | Accepted |
 | [0027](adr/0027-score-findings-expire.md) | A score finding expires when the score recovers, through one narrow database function | Accepted |
 | [0029](adr/0029-recon-checklist-stays-a-script.md) | The six-code checklist is checked by a script, not an agent | Accepted |
+| [0031](adr/0031-med-bay-says-when-it-is-running.md) | Med Bay marks itself running in the published snapshot when a run starts | Accepted |
 | [0026](adr/0026-control-remembers-problems.md) | Control stores problems and their history; only the source can say one is fixed | Accepted |
