@@ -214,3 +214,20 @@ node --env-file=.env evals/drafts.ts make r1          # the 9 saved sites, from 
 node evals/drafts.ts page r1                          # the scoring page
 node evals/drafts.ts score r1 scores.txt              # the result
 ```
+
+## 9 · Scoring the template's current wording (added Dec 31, 2026)
+
+Written before these drafts were made or seen. The scores in section 8 are for the old wording, so they say nothing certain about what Recon would write now.
+
+**What is scored.** One draft for each of the same 9 sites, made by the code Recon runs (`proposalFor`), with the same made-up requests. Henry scores the four criteria in section 2.
+
+**The rule, with no threshold changed.** The wording passes if every site gets a draft that passes the code checks, the mean score is at least 3.5, and no draft scores 1 on Accurate or Problem-first. If it misses, the wording changes and is scored once more. After a second miss, stop and rethink.
+
+**What a pass doesn't settle.** It covers the draft rows of section 3 only. The full gate asks for 24 labeled sites; there are 16, and Henry closed that test (ADR-0029). Going live therefore needs a dated decision from him on the rows that can't be measured as written, whatever these scores say.
+
+**Limits.** Henry knows the template wrote every draft and has seen these sites before, so this isn't blind. Nobody else has judged the drafts.
+
+```bash
+node evals/template.ts page t1               # makes the drafts and the scoring page, from committed code
+node evals/template.ts score t1 scores.txt   # the result
+```

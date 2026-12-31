@@ -19,10 +19,10 @@ import { captureDir, replaySource } from './replay.ts'
 
 const MAX_CALLS = 20 // 9 sites, two calls each at most
 export const PREFERRED_ON = 7 // of the 9 sites
-const CRITERIA = ['accurate', 'specific', 'tone', 'problem_first'] as const
+export const CRITERIA = ['accurate', 'specific', 'tone', 'problem_first'] as const
 
 export type DraftPair = { site: string; url: string; brief: Brief; card: Check[]; drafted: Drafted; model: string; code: string | null; at: string }
-type Scores = Record<(typeof CRITERIA)[number], number>
+export type Scores = Record<(typeof CRITERIA)[number], number>
 export type Scored = { site: string; gemini: Scores; template: Scores; preferred: 'gemini' | 'template' | 'tie' }
 
 const line = /^(s\d\d) A([1-5]{4}) B([1-5]{4}) (A|B|tie)$/
@@ -86,7 +86,7 @@ const loadRound = (round: string) => Object.keys(readJson(at('requests.json')) a
 const written = (pairs: DraftPair[]) => pairs.filter((p) => p.drafted.by === 'gemini')
 
 // PageSpeed already took a picture of the page on a phone.
-const screenshot = (id: string) => {
+export const screenshot = (id: string) => {
   const raw = readJson(join(captureDir(id), 'pagespeed-1.json')) as { lighthouseResult?: { audits?: Record<string, { details?: { data?: string } }> } }
   const data = raw.lighthouseResult?.audits?.['final-screenshot']?.details?.data
   return data && /^data:image\/(?:jpeg|webp|png);base64,[\w+/=]+$/.test(data) ? data : null
