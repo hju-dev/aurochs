@@ -34,7 +34,7 @@ From the session that built the rooms on `feat/aurochs-ship` (Dec 31, 2026). Its
 
 - **Late files need a redraw.** With reduced motion the scene draws only on demand (`frameloop="demand"`), so call `invalidate()` when maps or parts arrive. The end-to-end test compares two canvas screenshots 800 ms apart, so a late load can also fail it.
 - **Speed is already short of target.** Mobile Lighthouse on Henry's computer: 67–69 before the 3D ship, 58–68 with it, target 90. Load assets only with the 3D view, keep the WebGL context lazy, and never load them by default on phones or with reduced motion.
-- **A room's look comes only from `ship/model.ts`.** A failed run is red, separate from amber for "needs approval". Stale or missing data dims everything and the panel says LAST KNOWN.
+- **A room's look comes only from `ship/model.ts`.** A failed run is red, separate from amber for "waiting". Stale or missing data dims everything and the panel says LAST KNOWN.
 - **Recheck labels** if shapes or label heights change: `e2e/lab.spec.ts` covers 360, 390, 768 and 1280 wide, and opened-up at 390 and 1280. Keep `.ship-rooms li` at `position: static`.
 - **Effects.** An earlier proposal Henry did not reject: glow and fog yes, reflections and volumetric light no. The dressing lights metal from an environment file, which shows as soft reflections, so confirm that with Henry when he reviews it.
 
