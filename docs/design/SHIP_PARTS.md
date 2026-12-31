@@ -14,6 +14,6 @@ The numbers live in the portfolio (`src/components/lab/ship/model.ts`); change t
 
 Hull: a spine from x = -6 to 4.2, about 1.1 wide, with a forked bow out to x = 6.6 and two swept wings out to z = ±2.35.
 
-Views: top is the deck plan (bow right on wide screens, bow up on phones). The 3D camera looks down at about 27 degrees on wide screens and about 75 degrees on tall ones, and flies to a room when it is chosen.
+Views: top is the deck plan (bow right on wide screens, bow up on phones). The 3D camera looks down at about 27 degrees on wide screens and about 75 degrees on tall ones, and flies to a room when it is chosen. Each room has its own viewing direction (`SHOT` in `ShipScene.tsx`). A run shows as a light column, rings on the deck, a scan bar, pulsing lamps and a circling drone; with reduced motion the marks stand still.
 
 Joints: rooms do not move on their own. Only the drone (bobs during a Med Bay run), the whole ship's slow sway, and the lift. Since ADR-0029 the shapes are modeled in `scripts/build-ship-model.py` (portfolio), which uses the same centers.
