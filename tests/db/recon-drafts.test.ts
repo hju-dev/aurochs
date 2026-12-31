@@ -44,6 +44,15 @@ describe.skipIf(!url)('Recon drafts (migration 013)', () => {
     expect(run({ role: 'lab_admin', setup, sql: "update lab.recon_drafts set body = 'x';" }).err).toMatch(/permission denied/)
   })
 
+  // The statement Control runs (portfolio, src/lib/control/airlock-store.ts, recordDraftDecision). A second go finds nothing waiting.
+  test('one statement moves the card, saves the text and records the decision, once', () => {
+    const save = `with moved as (update lab.board_cards set stage = 'approved', moved_at = now() where id = 'c1' and board = 'work' and source = 'recon' and stage in ('new', 'airlock') and title = ${T} returning id),
+saved as (update lab.recon_drafts set final_body = 'Final.' where card_id in (select id from moved) and 'Final.'::text is not null returning card_id)
+insert into lab.airlock_decisions (id, card_id, kind, outcome, reject_reason, note, title_before, title_after, edit_size) select 'd1', id, 'draft', 'approved_edited', null, null, ${T}, ${T}, 9 from moved returning id;`
+    const r = run({ role: 'lab_admin', setup: draft('c1'), sql: `${save} ${save} select final_body from lab.recon_drafts; select stage from lab.board_cards where id = 'c1';` })
+    expect(r).toMatchObject({ err: '', lines: ['d1', 'Final.', 'approved'] })
+  })
+
   test('S30: ready to send is refused while pitches are off, and no app role can turn them on', () => {
     const ready = `${approve} update lab.recon_drafts set ready_at = now() where card_id = 'c1';`
     expect(run({ role: 'lab_admin', sql: "select enabled from lab.settings where key = 'pitches_enabled';" }).lines).toEqual(['f'])

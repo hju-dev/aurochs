@@ -1,6 +1,6 @@
 # Recon 2.0: spec
 
-**Status:** Slice 1 is done (Dec 31, 2026): the template beat Gemini, so slices 2 and 3 use the template and make no Gemini call ([ADR-0032](../adr/0032-recon-drafts-from-a-template.md)). Where the text below mentions a Gemini draft, read "template". Slice 2 waits for Henry's go-ahead. Decision: [ADR-0030](../adr/0030-recon-is-a-script-plus-one-gemini-call.md). Test: [EVALS.md](../EVALS.md), section 8.
+**Status:** Slice 1 is done (Dec 31, 2026): the template beat Gemini, so slices 2 and 3 use the template and make no Gemini call ([ADR-0032](../adr/0032-recon-drafts-from-a-template.md)). Where the text below mentions a Gemini draft, read "template". Slice 2 is built and tested, and waits for migration 013 on production. Decision: [ADR-0030](../adr/0030-recon-is-a-script-plus-one-gemini-call.md). Test: [EVALS.md](../EVALS.md), section 8.
 
 ## Goal
 
@@ -54,6 +54,13 @@ So "top 3 problems" would usually be empty, and asking Gemini for three would pu
 - The Airlock's item page shows the scorecard, evidence and editable draft. Today it can only edit a title, and its reject reasons are for Med Bay findings. Add the PRD's draft reasons: wrong tone, wrong facts, weak hook, bad fit, other.
 - Cards carry an anonymous title such as "bakery, US". Decisions are kept forever, but a rejected lead's details are deleted after 30 days, as the PRD says.
 - **Copy and export stay locked behind `pitches_enabled`.** That switch isn't in the code yet, so this slice builds it, set to off.
+
+**As built (Dec 31):**
+- One private table, `lab.recon_drafts` (migration 013), holds the lead and its draft in one row, so one deletion removes everything. The PRD sketched separate tables.
+- Henry runs `node --env-file=.env agents/lead-scout/index.ts <site address> "<label>" "<what the buyer asked for>"`. It takes about 6 minutes, because it keeps the tested 5 speed runs a minute apart.
+- A site with no provable problem, or a draft that fails the code checks, saves nothing.
+- `pitches_enabled` can only be changed by a new migration. No role the apps use can write it. Copy and export buttons aren't built, since they would be locked.
+- Med Bay's daily audit deletes old leads, because the database is already awake then.
 
 ### Slice 3: prospects in Control
 
