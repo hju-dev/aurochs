@@ -104,3 +104,4 @@ Every doc here follows one rule: **replace judgment with evidence, and assumptio
 | [0028](adr/0028-a-3d-ship-on-aurochs.md) | /aurochs shows the ship in 3D, with a flat deck plan beside it | Partly superseded (dependencies → ADR-0029, first view → ADR-0033) |
 | [0029](adr/0029-drei-and-a-blender-model-for-the-ship.md) | The ship uses Drei and a Blender-built model | Accepted |
 | [0033](adr/0033-the-ship-opens-in-3d.md) | The ship opens in 3D, and the deck plan is a schematic | Accepted |
+| [0035](adr/0035-space-scenery-and-drawn-deck-plan.md) | The ship flies through space, and the deck plan is drawn from the model | Accepted |
