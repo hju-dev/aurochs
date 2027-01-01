@@ -1,4 +1,4 @@
-# ADR-0029: the ship uses Drei and a Blender-built model
+# ADR-0034: the ship uses Drei and a Blender-built model
 
 Dec 31, 2026. Supersedes the "no new dependencies" line in ADR-0028. The rest of ADR-0028 stands.
 
