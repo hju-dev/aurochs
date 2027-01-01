@@ -15,7 +15,7 @@ export const TOOL_ARGS = { fetch_page: pageUrl, check_links: pageUrl, run_pagesp
 export type ToolName = keyof typeof TOOL_ARGS
 export const isTool = (name: string): name is ToolName => Object.hasOwn(TOOL_ARGS, name)
 
-export type PageSpeedResult = { url: string; scores: number[]; median_performance: number }
+export type PageSpeedResult = { url: string; scores: number[]; median_performance: number; main_content_seconds?: number }
 export type LinksResult = { url: string; is_home_page: boolean; checked: number; not_checked: number; broken: { url: string; status: number }[] }
 export type SslResult = { https: boolean; valid: boolean; error: string | null; days_left: number | null }
 export type PlatformResult = { platform: Platform; mark: string | null }
@@ -54,9 +54,12 @@ async function run(tool: ToolName, args: { url?: string }, site: string, source:
       }
     }
     case 'run_pagespeed': {
-      const scores = (await source.pageSpeedRuns()).map(performanceScore)
+      const runs = await source.pageSpeedRuns()
+      const scores = runs.map(performanceScore)
       if (scores.length === 0) throw new Error('PageSpeed gave no score')
-      return { url: site, scores, median_performance: median(scores) }
+      const middle = median(scores)
+      const seconds = mainContentSeconds(runs[scores.indexOf(middle)]) // from the same run as the median score
+      return { url: site, scores, median_performance: middle, ...(seconds === null ? {} : { main_content_seconds: seconds }) }
     }
     case 'check_ssl': {
       const c = await source.certificate()
@@ -72,6 +75,12 @@ export function performanceScore(raw: unknown): number {
   const score = (raw as { lighthouseResult?: { categories?: { performance?: { score?: unknown } } } }).lighthouseResult?.categories?.performance?.score
   if (typeof score !== 'number') throw new Error('PageSpeed gave no score')
   return Math.round(score * 100)
+}
+
+// When the largest thing on the first screen appeared, in PageSpeed's simulated phone test.
+function mainContentSeconds(raw: unknown): number | null {
+  const ms = (raw as { lighthouseResult?: { audits?: Record<string, { numericValue?: unknown }> } }).lighthouseResult?.audits?.['largest-contentful-paint']?.numericValue
+  return typeof ms === 'number' ? Math.round(ms / 100) / 10 : null
 }
 
 // Runs one tool and gives its result an id (e1, e2, ...), which findings must point back to.

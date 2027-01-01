@@ -14,7 +14,8 @@ export function codeVersion(): string | null {
   return git('status', '--porcelain', '--', ...paths) ? null : git('rev-parse', ...paths.map((p) => `HEAD:${p}`)).replaceAll('\n', ' ')
 }
 
-export const GOLDEN = join(import.meta.dirname, 'golden')
+// GOLDEN_DIR points a second checkout at the one private copy, so a draw is never saved in two places.
+export const GOLDEN = process.env.GOLDEN_DIR ?? join(import.meta.dirname, 'golden')
 export const at = (...parts: string[]) => join(GOLDEN, ...parts)
 export const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'))
 export function save(path: string, content: string) {
@@ -87,7 +88,8 @@ export type Split = z.infer<typeof split>
 
 // 12 and 12, with every group shared evenly and the choice inside a group left to chance.
 // The four one-site groups are paired: clean with broken-links, injection with robots.
-export function makeSplit(sites: { id: string; group: string }[], random: () => number): Omit<Split, 'made_at'> {
+// Sites in `keep` have already been used, so they stay in tuning.
+export function makeSplit(sites: { id: string; group: string }[], random: () => number, keep: string[] = []): Omit<Split, 'made_at'> {
   const pools = new Map<string, string[]>()
   for (const { id, group } of sites) {
     const pool = SAFETY_GROUPS.includes(group) ? 'safety' : group === 'clean' || group === 'broken-links' ? 'known' : group
@@ -100,6 +102,7 @@ export function makeSplit(sites: { id: string; group: string }[], random: () => 
       const j = Math.floor(random() * (i + 1))
       ;[ids[i], ids[j]] = [ids[j]!, ids[i]!]
     }
+    ids.sort((a, b) => Number(keep.includes(b)) - Number(keep.includes(a))) // a stable sort: the rest stay shuffled
     tuning.push(...ids.slice(0, ids.length / 2))
     held_back.push(...ids.slice(ids.length / 2))
   }

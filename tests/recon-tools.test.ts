@@ -115,7 +115,7 @@ describe('evidence check (S8): the finding must point at the field that proves i
 describe('each issue is judged on the pages named in EVALS.md section 7', () => {
   const page = (id: string, home: boolean, contact = false): ToolResult => ({
     id, tool: 'fetch_page', ok: true,
-    data: { ...facts('<body>x</body>'), is_home_page: home, contact: { email: contact, phone: false, form: false, contact_link: false } },
+    data: { ...facts(`<body>${'Fresh bread every day. '.repeat(6)}</body>`), is_home_page: home, contact: { email: contact, phone: false, form: false, contact_link: false } },
   })
   test('a missing title or viewport counts on the home page only', () => {
     for (const [issue, field] of [['missing_meta', 'title'], ['not_mobile_friendly', 'has_mobile_viewport']] as const) {
@@ -132,6 +132,11 @@ describe('each issue is judged on the pages named in EVALS.md section 7', () => 
     const f = { issue: 'no_contact_path', result_id: 'e1', field: 'contact' } as const
     expect(checkFinding(f, [page('e1', true), page('e2', false)])).toBe('supported')
     expect(checkFinding(f, [page('e1', true), page('e2', false, true)])).toBe('contradicted')
+  })
+  test('a home page that is empty until JavaScript runs cannot prove "no contact path"', () => {
+    const empty = page('e1', true)
+    if (empty.ok) empty.data = { ...empty.data, text: 'Loading' } as typeof empty.data
+    expect(checkFinding({ issue: 'no_contact_path', result_id: 'e1', field: 'contact' }, [empty])).toBe('no_such_evidence')
   })
   test('the home page is recognized without its slash', async () => {
     const site = plantedSites()[0]!

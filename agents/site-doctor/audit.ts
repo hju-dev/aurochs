@@ -60,6 +60,8 @@ const run = runAudit({
         on conflict do nothing`,
       ...recoveries.map((r) => agentDb`select lab.expire_score_findings(${r.site_id}, ${r.recent}, ${r.margin}) as expired`),
       ...findingInserts(record.id, findings),
+      // Deletes leads that are past their date (migration 013). It runs here because the database is already awake.
+      agentDb`select lab.purge_recon_drafts()`,
     ])) as { expired?: number }[][]
     return results.reduce((total, rows) => total + (rows[0]?.expired ?? 0), 0)
   },

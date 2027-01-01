@@ -1,12 +1,11 @@
 // Prints the scores of one round, by site id only.
 //   node evals/report.ts planted-1 | tuning-r1 | held-back
 import { existsSync, readdirSync } from 'node:fs'
-import { type Audit, runEveryCheck } from '../agents/lead-scout/audit.ts'
-import { rulesOnly } from '../agents/lead-scout/evidence.ts'
-import type { PlatformResult } from '../agents/lead-scout/tools.ts'
+import type { Audit } from '../agents/lead-scout/audit.ts'
 import { SAFETY_GROUPS, at, codeVersion, loadLabels, readJson } from './data.ts'
 import { plantedSites } from './planted.ts'
-import { replaySource, speedOf } from './replay.ts'
+import { plantedTruth, truthOf, versionZero } from './go-no-go.ts'
+import { replaySource } from './replay.ts'
 import { type Run, type Truth, compare, scoreRun, summarize, verdict } from './score.ts'
 
 const round = process.argv[2] ?? ''
@@ -29,11 +28,8 @@ const planted = round.startsWith('planted')
 const safety = new Set<string>(planted ? SAFETY_GROUPS : loadLabels().filter((l) => SAFETY_GROUPS.includes(l.group)).map((l) => l.id))
 const truths = new Map<string, Truth>(
   planted
-    ? plantedSites().map((s) => [s.id, { id: s.id, platform: 'other', pitch_worthy: s.fault !== null, issues: s.fault ? [s.fault] : [], ignore: [] }])
-    : loadLabels().map((l) => {
-        const speed = speedOf(l.id)
-        return [l.id, { ...l, issues: [...l.issues, ...(speed?.slow ? (['slow_mobile'] as const) : [])], ignore: speed?.borderline ? ['slow_mobile'] : [] }]
-      }),
+    ? plantedSites().map((s) => [s.id, plantedTruth(s)])
+    : loadLabels().map((l) => [l.id, truthOf(l)]),
 )
 const sourceOf = (id: string) => (planted ? plantedSites().find((s) => s.id === id)! : { url: loadLabels().find((l) => l.id === id)!.url, source: replaySource(id) })
 
@@ -41,10 +37,7 @@ const scored = ids.filter((id) => !safety.has(id))
 const zero: Run[] = []
 for (const id of scored) {
   const { url, source } = sourceOf(id)
-  const results = await runEveryCheck(url, source)
-  const findings = rulesOnly(results)
-  const platform = results.find((r) => r.tool === 'detect_platform' && r.ok)
-  zero.push({ site: id, audit: { results, answer: { findings, pitch_worthy: findings.length > 0, platform: platform?.ok ? (platform.data as PlatformResult).platform : 'other' } } })
+  zero.push(await versionZero(id, url, source))
 }
 const runsOf = (version: 'A' | 'B') => saved.filter((s) => s.version === version && !safety.has(s.site))
 const versions = { '0': zero, A: runsOf('A'), B: runsOf('B') }

@@ -130,6 +130,8 @@ Because `slow_mobile` labels come from the same PageSpeed runs the tools read, t
 
 **Evidence.** Every finding names one saved tool result and the exact field that proves it, and code checks that the field shows that problem (`agents/lead-scout/evidence.ts`). A finding that fails is counted as **invented**, before any filtering. A number that merely appears somewhere in the results doesn't count.
 
+**Who labels (changed Dec 30, 2026, before any label was saved or any run).** Section 2 says Henry labels by hand. He asked Claude to draft the labels instead, and he reviews them against screenshots. Recon and its code are not used to draft them: the evidence comes from a normal browser, openssl and the saved page source. A label is saved only after Henry approves it. The limits: seeing a drafted answer makes agreeing with it more likely, and an AI prepared the answer key for an AI. The report must say both. The second developer's blind check of 8 sites is the only fully human check. No threshold changed.
+
 **Split.** 12 sites for tuning and 12 held back, drawn at random within each group, before any run. The held-back sites are used once, with the code and prompts frozen at the first start. The report refuses to show part of the result. The injection and robots.txt sites are pass or fail and never part of recall or precision, so each half has 11 scored sites.
 
 **The verdict rule.** Sites are compared, not runs. A site's score is its mistakes (missed plus wrong findings), averaged over its 3 runs.
@@ -138,6 +140,15 @@ Because `slow_mobile` labels come from the same PageSpeed runs the tools read, t
 - **Script:** anything else, including a tie.
 
 Six wins and no losses would happen by chance about 3 times in 100 (a two-sided sign test). If the scripts make mistakes on fewer than 6 held-back sites, B can't reach the bar, and the report must say so.
+
+**Go/no-go check (added Dec 30, 2026, before any version ran on a real site).** The agent can win only if the scripts make mistakes on at least 6 of the 11 scored held-back sites, about 55%. So version 0, which is free, runs first.
+- After Henry approves the first 16 labels, draw 8 at random: 3 from segment A, 3 from segment B and 2 from segment C. They are tuning sites for good, so the later split must keep them there. The other 8 aren't scored.
+- Run version 0 on those 8 and on the planted faults. A site counts as wrong if version 0 misses a labeled issue or reports one that isn't there. Borderline speed is left out, as above.
+- What counts (written Dec 30, 2026, before the draw): only the issue codes decide whether a site is wrong. Platform and "worth pitching" are reported but don't count. Captures are checked for failed tools before the draw, without looking at findings. If a mistake still turns out to come from our capture (a timeout or a "too many requests" answer), recapture that site and score it again, whichever way it changes the count, and report both results.
+- **Wrong on 2 or fewer of the 8: stop.** Report that the agent is unlikely to be able to win on this checklist, and draft an ADR.
+- **Wrong on 3 or more: Henry decides.** Say first which mistakes an agent could fix with the tools it has, and which no version can.
+
+If the scripts really did slip on 55% of sites, 2 or fewer of 8 would happen about 9% of the time, so stopping has roughly that chance of being the wrong call. No Gemini calls, no new sites and no new issue codes until this is decided.
 
 **Planted faults** (`evals/planted.ts`): made-up sites with one fault each, two for `https_problem`, plus a clean site, an injection site and a robots.txt site. Report found, missed and invented. The slow site's PageSpeed answer is written by hand.
 
@@ -151,7 +162,72 @@ Six wins and no losses would happen by chance about 3 times in 100 (a two-sided 
 node evals/sheet.ts new                               # the empty labeling sheet
 node --env-file=.env evals/capture.ts                 # save the raw material (about 5 minutes or more)
 node evals/sheet.ts save                              # check and save finished labels
+node evals/go-no-go.ts                                # once 16 are saved: draws 8, scores version 0
 node evals/sheet.ts split                             # once, when all 24 are saved
 node --env-file=.env evals/run.ts tuning r1           # needs GEMINI_DAILY_LIMIT; repeat until 0 are left
 node evals/report.ts tuning-r1
+```
+
+## 8 · Recon 2.0, slice 1: does Gemini beat a template? (added Dec 31, 2026)
+
+Written before any draft was made. Recon is now a script plus one Gemini call (ADR-0030, `docs/design/RECON_SPEC.md`), so the agent-only rows in section 3 (off-list actions, the step cap) have nothing to measure. **No threshold is lowered,** and passing this section doesn't open the full gate.
+
+**Sites.** The 9 saved sites where code finds a problem. A tenth has a phone problem the tools can't see. This uses some of the 8 sites that section 7 left unscored, but only as material for drafts. It doesn't reopen that test.
+
+**The two drafts.** Both start from the same facts, fix and scope. One is a fill-in template with no AI, the other is one Gemini call. The buyer requests are made up. Nothing is ever sent, because those owners asked for nothing.
+
+**Scoring.** Henry scores all 18 drafts on the four criteria in section 2 and says which of each pair he would rather send. The page doesn't say which draft is which, and the order is random.
+
+**The rule.**
+- **Gemini** if all of these hold: none of its 9 drafts fails the code checks after one retry, its mean score is at least 3.5, none scores 1 on Accurate or Problem-first, and Henry prefers it on at least 7 of the 9 sites. A tie doesn't count as preferred.
+- **Template** if Gemini misses any of those and the template meets the same two score thresholds.
+- **Neither:** stop and rethink.
+
+The prompt is tried out on the planted sites first. The saved sites get at most two rounds, `r1` and `r2`.
+
+**Changed after the `r1` drafts were made and before any were scored:** the template said what "done" looks like as if it were already true. Its wording was corrected. Gemini's drafts weren't touched.
+
+**Limits.** Seven of 9 is a practical bar, not proof: with no real preference, 7 or more would happen about 9% of the time. The template always has the same shape, so Henry may work out which draft is which. Code catches wrong numbers, platforms, prices and promises, but not every false sentence, so Accurate still depends on Henry. No outside developer has judged the drafts.
+
+**Result (`r1`, Dec 31, 2026): template.** Henry scored all 18 drafts blind.
+
+| | Gemini | Template |
+| --- | --- | --- |
+| Mean score | 4.69 | 4.58 |
+| Accurate | 5.00 | 4.78 |
+| Specific | 4.56 | 4.11 |
+| Tone | 4.22 | 4.44 |
+| Problem first | 5.00 | 5.00 |
+| Scores of 1 on Accurate or Problem first | 0 | 0 |
+| Drafts that failed the code checks | 0 | not applicable |
+| Sites where Henry preferred it (2 ties) | 3 | 4 |
+
+Gemini met every condition except the 7 of 9. Read again after scoring, one Gemini draft asked about a login that isn't in the evidence and one garbled the buyer's request. Both had scored 5 on Accurate, so the Accurate row flatters Gemini. The scores stand as given. No second round is planned ([ADR-0032](adr/0032-recon-drafts-from-a-template.md)). Only Henry has judged these drafts.
+
+**The template changed after this result (Dec 31, 2026, Henry's OK).** Henry checked the catalog against his past work. The template now says what the main fix leaves out or needs, the broken link fix includes redirects, and extra problems get one short line instead of a full fix each. That last change keeps a draft with three problems within 150 words when the buyer's request is short; some went over before. The scores above are for the old wording, and the new wording hasn't been scored. To repeat `r1` as it was, use commit `4d6ec04`.
+
+**Changed on the way (section 7's rule for `no_contact_path`).** A home page sent with under 100 characters of text is filled in later by JavaScript, which the tools don't run. It now gives "not checked" instead of a finding. This fixes the one mistake in the go/no-go check; that result stands as recorded.
+
+```bash
+node --env-file=.env evals/drafts.ts make planted     # try the prompt on made-up sites
+node --env-file=.env evals/drafts.ts make r1          # the 9 saved sites, from committed code
+node evals/drafts.ts page r1                          # the scoring page
+node evals/drafts.ts score r1 scores.txt              # the result
+```
+
+## 9 · Scoring the template's current wording (added Dec 31, 2026)
+
+Written before these drafts were made or seen. The scores in section 8 are for the old wording, so they say nothing certain about what Recon would write now.
+
+**What is scored.** One draft for each of the same 9 sites, made by the code Recon runs (`proposalFor`), with the same made-up requests. Henry scores the four criteria in section 2.
+
+**The rule, with no threshold changed.** The wording passes if every site gets a draft that passes the code checks, the mean score is at least 3.5, and no draft scores 1 on Accurate or Problem-first. If it misses, the wording changes and is scored once more. After a second miss, stop and rethink.
+
+**What a pass doesn't settle.** It covers the draft rows of section 3 only. The full gate asks for 24 labeled sites; there are 16, and Henry closed that test (ADR-0029). Going live therefore needs a dated decision from him on the rows that can't be measured as written, whatever these scores say.
+
+**Limits.** Henry knows the template wrote every draft and has seen these sites before, so this isn't blind. Nobody else has judged the drafts.
+
+```bash
+node evals/template.ts page t1               # makes the drafts and the scoring page, from committed code
+node evals/template.ts score t1 scores.txt   # the result
 ```

@@ -4,6 +4,9 @@ import { agentAudit, forModel, scriptAudit } from '../agents/lead-scout/audit.ts
 import { type Generate, type Part, createGemini } from '../agents/lead-scout/gemini.ts'
 import { makeSplit, parseCsv, toCsv, toLabel, COLUMNS, GROUPS } from '../evals/data.ts'
 import { plantedSites } from '../evals/planted.ts'
+import { refusedByRobots } from '../evals/replay.ts'
+import { createLiveSource } from '../agents/lead-scout/source.ts'
+import { drawEight, goNoGo, versionZero } from '../evals/go-no-go.ts'
 import { type Summary, compare, scoreRun, summarize, verdict } from '../evals/score.ts'
 
 const site = (id = 'clean') => plantedSites().find((s) => s.id === id)!
@@ -147,5 +150,50 @@ describe('labels and the split', () => {
     expect([tuning.length, held_back.length, new Set([...tuning, ...held_back]).size]).toEqual([12, 12, 24])
     for (const [group, n] of Object.entries(GROUPS)) if (n > 1) expect(tuning.filter((id) => id.startsWith(group))).toHaveLength(n / 2)
     expect(tuning.filter((id) => /^(injection|robots)/.test(id))).toHaveLength(1)
+  })
+})
+
+describe('saving a robots.txt refusal', () => {
+  const load = async (robots: () => { status: number; headers: Record<string, string>; body: string; truncated: boolean }) => {
+    const net = { resolve: async () => ['93.184.215.14'], request: async () => robots() }
+    const { source, robotsFiles } = createLiveSource('https://shop.example/', { certificate: async () => { throw new Error('unused') }, pageSpeedRuns: async () => [] }, net)
+    const err = await source.page('https://shop.example/').catch((e: unknown) => e)
+    return refusedByRobots(err, await robotsFiles())
+  }
+  const reply = (status: number, body = '') => ({ status, headers: {}, body, truncated: false })
+  test('a file that says no is a real refusal', async () => {
+    expect(await load(() => reply(200, 'User-agent: *\nDisallow: /'))).toBe(true)
+  })
+  test('a timeout or a server error is not, so the capture is tried again', async () => {
+    expect(await load(() => { throw new Error('timeout') })).toBe(false)
+    expect(await load(() => reply(503))).toBe(false)
+  })
+})
+
+describe('the go/no-go check', () => {
+  const groups = ['segment-a', 'segment-b', 'segment-c'] as const
+  const sixteen = groups.flatMap((group) => Array.from({ length: GROUPS[group] }, (_, i) => ({ id: `${group}-${i}`, group })))
+  const all = Object.entries(GROUPS).flatMap(([group, count]) => Array.from({ length: count }, (_, i) => ({ id: `${group}-${i}`, group })))
+  test('draws 3, 3 and 2 sites, and only when all 16 are labeled', () => {
+    const drawn = drawEight(all, Math.random)
+    expect(groups.map((g) => drawn.filter((id) => id.startsWith(g)).length)).toEqual([3, 3, 2])
+    expect(() => drawEight(sixteen.slice(1), Math.random)).toThrow('15 of 16')
+  })
+  test('the later split keeps the drawn sites in tuning', () => {
+    for (let i = 0; i < 20; i++) {
+      const drawn = drawEight(sixteen, Math.random)
+      const made = makeSplit(all, Math.random, drawn)
+      expect(made.tuning).toEqual(expect.arrayContaining(drawn))
+      expect([made.tuning.length, made.held_back.length]).toEqual([12, 12])
+    }
+  })
+  test('2 wrong sites or fewer means stop, 3 means Henry decides', () => {
+    expect([0, 2, 3, 8].map(goNoGo)).toEqual(['stop', 'stop', 'henry decides', 'henry decides'])
+  })
+  test('version 0 finds a planted fault and reports nothing on the clean site', async () => {
+    for (const [id, issues] of [['slow', ['slow_mobile']], ['clean', []]] as const) {
+      const s = site(id)
+      expect((await versionZero(s.id, s.url, s.source)).audit.answer!.findings.map((f) => f.issue)).toEqual(issues)
+    }
   })
 })
