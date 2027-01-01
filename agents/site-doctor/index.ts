@@ -5,7 +5,7 @@ import { connect, finish, loadConfig } from './services.ts'
 import type { Site } from './uptime.ts'
 
 const config = loadConfig({})
-const { runId, agentDb, runInsert, findingInserts, loadPublicState, publishSnapshot } = connect(config)
+const { runId, agentDb, runInsert, findingInserts, loadPublicState, publishSnapshot, markRunning, clearRunning } = connect(config)
 
 const run = runSiteDoctor({
   runId,
@@ -35,6 +35,8 @@ const run = runSiteDoctor({
   },
   loadPublicState,
   publishSnapshot,
+  markRunning,
+  clearRunning,
   log: console.log,
 })
 

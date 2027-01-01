@@ -9,7 +9,7 @@ import { connect, finish, loadConfig } from './services.ts'
 const config = loadConfig({
   PAGESPEED_API_KEY: z.string({ error: 'PAGESPEED_API_KEY is missing' }).min(1, 'PAGESPEED_API_KEY is missing'),
 })
-const { runId, agentDb, runInsert, findingInserts, loadPublicState, publishSnapshot } = connect(config)
+const { runId, agentDb, runInsert, findingInserts, loadPublicState, publishSnapshot, markRunning, clearRunning } = connect(config)
 
 const run = runAudit({
   runId,
@@ -67,6 +67,8 @@ const run = runAudit({
   },
   loadPublicState,
   publishSnapshot,
+  markRunning,
+  clearRunning,
   log: console.log,
 })
 

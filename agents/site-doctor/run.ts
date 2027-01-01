@@ -3,13 +3,13 @@
 // Actions logs are public: only the run id and counts are ever printed (S3).
 import { identifyingWords, safePublicText } from '../../lib/public-text.ts'
 import { type PublicState, buildSnapshot } from '../../lib/snapshot.ts'
+import { type Announce, whileRunning } from './announce.ts'
 import { type Finding, downTwice } from './findings.ts'
 import { type CheckResult, type Site, checkSites, publicSummary } from './uptime.ts'
 
 export type RunRecord = { id: string; started_at: string; finished_at: string; public_summary: string; metrics: Record<string, number> }
 
-export type Deps = {
-  runId: string
+export type Deps = Announce & {
   now: () => Date
   loadSites: () => Promise<Site[]>
   // Each site's most recent check before this run: true for up, false for down.
@@ -20,10 +20,11 @@ export type Deps = {
   publishSnapshot: (json: string) => Promise<void>
   fetch?: (url: string) => Promise<{ ok: boolean }>
   sleep?: (ms: number) => Promise<void>
-  log: (line: string) => void
 }
 
-export async function runSiteDoctor(deps: Deps) {
+export const runSiteDoctor = (deps: Deps) => whileRunning(deps, () => checkAndSave(deps))
+
+async function checkAndSave(deps: Deps) {
   const startedAt = deps.now()
   const sites = await deps.loadSites()
   const lastStatus = await deps.loadLastStatus()

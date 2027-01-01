@@ -4,6 +4,7 @@ import { type PublicState, TICKER_LENGTH } from '../../lib/snapshot.ts'
 import { neon } from '@neondatabase/serverless'
 import { z } from 'zod'
 import { QUOTA_MESSAGE, fetchWithTimeout, isQuotaError } from '../../lib/reliability.ts'
+import { patchStatus } from './announce.ts'
 import { type Finding, findingTitle } from './findings.ts'
 
 const baseEnv = {
@@ -58,6 +59,23 @@ export function connect(config: BaseConfig) {
       ),
     )
 
+  const redis = async (...command: string[]) => {
+    const res = await fetchWithTimeout(config.UPSTASH_REDIS_REST_URL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${config.UPSTASH_REDIS_REST_TOKEN}` },
+      body: JSON.stringify(command),
+    })
+    if (!res.ok) throw new Error(`Upstash returned ${res.status}`)
+    return res
+  }
+  const publishSnapshot = async (json: string) => void (await redis('SET', 'lab:snapshot', json))
+  // Read, patch, write: always the newest snapshot, never a saved copy, because the two workflows can overlap.
+  const setStatus = async (to: string, onlyFrom?: string) => {
+    const { result } = (await (await redis('GET', 'lab:snapshot')).json()) as { result: string | null }
+    const next = patchStatus(result, to, onlyFrom)
+    if (next) await publishSnapshot(next)
+  }
+
   return {
     runId,
     agentDb,
@@ -75,14 +93,10 @@ export function connect(config: BaseConfig) {
       ])
       return { agents, sites, stats: stats[0] ?? null, events, boards } as PublicState
     },
-    publishSnapshot: async (json: string) => {
-      const res = await fetchWithTimeout(config.UPSTASH_REDIS_REST_URL, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${config.UPSTASH_REDIS_REST_TOKEN}` },
-        body: JSON.stringify(['SET', 'lab:snapshot', json]),
-      })
-      if (!res.ok) throw new Error(`Upstash returned ${res.status}`)
-    },
+    publishSnapshot,
+    markRunning: () => setStatus('running'),
+    // (only a finished run is ever saved, so 'succeeded' is the status a mark can have replaced)
+    clearRunning: () => setStatus('succeeded', 'running'),
   }
 }
 

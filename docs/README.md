@@ -103,6 +103,7 @@ Every doc here follows one rule: **replace judgment with evidence, and assumptio
 | [0027](adr/0027-score-findings-expire.md) | A score finding expires when the score recovers, through one narrow database function | Accepted |
 | [0029](adr/0029-recon-checklist-stays-a-script.md) | The six-code checklist is checked by a script, not an agent | Accepted |
 | [0030](adr/0030-recon-is-a-script-plus-one-gemini-call.md) | Recon is a script plus one Gemini call that words the proposal | Accepted; Gemini call replaced by 0032 |
+| [0031](adr/0031-med-bay-says-when-it-is-running.md) | Med Bay marks itself running in the published snapshot when a run starts | Accepted |
 | [0032](adr/0032-recon-drafts-from-a-template.md) | Recon drafts proposals from a template; the Gemini call lost the blind test | Accepted |
 | [0026](adr/0026-control-remembers-problems.md) | Control stores problems and their history; only the source can say one is fixed | Accepted |
 | [0028](adr/0028-a-3d-ship-on-aurochs.md) | /aurochs shows the ship in 3D, with a flat deck plan beside it | Partly superseded (dependencies → ADR-0034, first view → ADR-0033) |
