@@ -36,6 +36,7 @@ Every doc here follows one rule: **replace judgment with evidence, and assumptio
 | File | What it's for |
 | --- | --- |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | C4 context and container diagrams |
+| [design/SHIP_DRESSING.md](design/SHIP_DRESSING.md) | How each room of the 3D ship gets its surfaces and parts, and the asset weight budget |
 | [adr/](adr/) | Fourteen decision records: what was chosen, why, and what it costs |
 | [THREAT_MODEL.md](THREAT_MODEL.md) | Data-flow diagram, STRIDE threats mapped to OWASP LLM Top 10 (2025) and ASVS 5.0, each traced to a safeguard; unmitigated threats flagged |
 | [PREMORTEM.md](PREMORTEM.md) | How this could fail, and the method for re-estimating the sprint from Henry's past builds |
@@ -104,3 +105,7 @@ Every doc here follows one rule: **replace judgment with evidence, and assumptio
 | [0030](adr/0030-recon-is-a-script-plus-one-gemini-call.md) | Recon is a script plus one Gemini call that words the proposal | Accepted; Gemini call replaced by 0032 |
 | [0032](adr/0032-recon-drafts-from-a-template.md) | Recon drafts proposals from a template; the Gemini call lost the blind test | Accepted |
 | [0026](adr/0026-control-remembers-problems.md) | Control stores problems and their history; only the source can say one is fixed | Accepted |
+| [0028](adr/0028-a-3d-ship-on-aurochs.md) | /aurochs shows the ship in 3D, with a flat deck plan beside it | Partly superseded (dependencies → ADR-0034, first view → ADR-0033) |
+| [0033](adr/0033-the-ship-opens-in-3d.md) | The ship opens in 3D, and the deck plan is a schematic | Accepted |
+| [0034](adr/0034-drei-and-a-blender-model-for-the-ship.md) | The ship uses Drei and a Blender-built model | Accepted |
+| [0035](adr/0035-space-scenery-and-drawn-deck-plan.md) | The ship flies through space, and the deck plan is drawn from the model | Accepted |
